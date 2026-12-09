@@ -53,6 +53,7 @@ reshape applies.**
 
 | # | Problem | Difficulty | Pattern | Key lesson | Result | Next step |
 | --- | --- | --- | --- | --- | --- | --- |
+| 148 | [Sort List](problems/LC%200148%20-%20Sort%20List.md) | Medium | Merge sort; representation boundary | Pick **one representation** per function. Node position = a `ListNode*` you move, not an index; split = slow/fast + cut, merge = relink behind a dummy | Solved with help via nodes → list → nodes (mixed types, leftover by total length, moved `head` before returning); O(n log n) / O(n) | Node form: LC 21, 876, then 148 again; bottom-up O(1) space |
 | 152 | [Maximum Product Subarray](problems/LC%200152%20-%20Maximum%20Product%20Subarray.md) | Medium | Prefix / suffix aggregate, reset at 0 | Only zeros and sign matter; an odd-negative block drops one end, so every answer is a **prefix or suffix** of a zero-free block. Two sweeps with a running max, reset after 0 | Solved with help: positives-only reset, then a hand-indexed block version (0/8 tests: value-as-index, missing last element, block/element index mix), then two sweeps; O(n) / O(1) | Max/min-ending-here one pass; LC 53, 918, 1567 |
 | 155 | [Min Stack](problems/LC%200155%20-%20Min%20Stack.md) | Medium | Stack with per-level aggregate | LIFO: a pop restores the exact earlier state, so store **min-so-far per level** and never recheck. Slicing copies (O(n)); a set has no order and merges duplicates | Solved with help: slice `pop` + scan `getMin` TLE (26.3 s vs 0.005 s locally), then parallel min stack, O(1) | `<=` space-saving variant; LC 716, 232 |
 | 160 | [Intersection of Two Linked Lists](problems/LC%200160%20-%20Intersection%20of%20Two%20Linked%20Lists.md) | Easy | Linked list, shared tail | Compare node **identity** (`is`), not `val`; Python variables are references like `ListNode*` | Solved, O(m+n) memory | O(1) space: length alignment, then the A→B / B→A two-pointer switch |
@@ -73,6 +74,7 @@ reshape applies.**
 | Pattern | Problems | Concept to read |
 | --- | --- | --- |
 | Linked list traversal / shared tail; in-place reversal (prev / cur / saved next) | 160, 206; next: 92, 24, 25, 234 | [Linked-list traversal](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#linked-list-traversal-and-reversal); [pointers and what `p->next` means](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Pointers%2C%20Arrays%2C%20Strings%2C%20and%20Lifetime.md#arrays-and-pointers) |
+| Merge sort on a linked list: slow/fast split + cut, merge by relinking (dummy + tail) | 148 (list version only); next: 21, 876, 234, 143, 23 | none yet; list→node translation table in [LC 148](problems/LC%200148%20-%20Sort%20List.md#mental-model) |
 | Tree recursion / backtracking to a target | 236 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); depth-first call tree in [merge sort](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#merge-sort-recursive-windows-and-the-three-pointer-merge) |
 | Post-order: recurse into children, combine at the parent | 236 (method 2), 226 (swap, order-free); next: 104, 100, 101, 543, 124 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); worked comparison in [LC 236, method 2](problems/LC%200236%20-%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.md#method-2-one-pass-post-order-recursion) |
 | Shared prefix / shared tail of two sequences | 160, 236 | none yet (160 compares tails backward, 236 compares path heads forward) |
@@ -106,7 +108,8 @@ Collected across entries; add a line when a mistake shows up a second time.
 - **Treating a linked structure like an array:** list and tree nodes have no
   index (`root[0]`, `for i in root` fail). Move by following `.next` /
   `.left` / `.right`; for a whole tree, recurse. (160: walk, no `p+1`; 236;
-  206: reordering a Python list of nodes does not change their `.next`)
+  206: reordering a Python list of nodes does not change their `.next`;
+  148: `len`/slicing on a `ListNode`, and two helpers on different types)
 - **One call sees one level; recursion sees all:** if a helper only checks
   `node.left`/`node.right`, it must call itself on them. Each call appends only
   its own node. (236, **twice**: `find_path`, then `node.left is p` in method 2)
@@ -120,6 +123,9 @@ Collected across entries; add a line when a mistake shows up a second time.
   the call matching the helper's parameters. (236, 226)
 - **Naming swapped dimensions:** `row = len(matrix[0])` is the width. Name
   by meaning (`m` rows, `n` cols) and index `matrix[row][col]`. (221)
+- **Moving the handle you return:** walk with a separate cursor; `head`,
+  `self.root` or `dummy` must stay put. (208: moved `self.root`; 148: advanced
+  `head` during write-back, returned `None`)
 - **Two names, one object:** `cur = head` copies a reference; writing
   `cur.next` also changes `head.next`. Read/save any field before overwriting it
   through another name. (206: lost the rest of the list; 221: see below)
