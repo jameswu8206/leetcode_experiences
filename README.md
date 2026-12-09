@@ -1,0 +1,155 @@
+# LeetCode experiences
+
+Practice log for intern-level online assessments (timed, hidden test cases).
+The aim is **understanding why a solution works and being able to rebuild it from
+scratch**, not exhaustive coverage. Each entry in [`problems/`](problems/) records the
+approach, the mistakes in the order they happened, the mental model that fixed
+them, and the next step.
+
+General concept pages (recursion, pointers, stack/queue trade-offs) live in the
+private [Brain Wiki](https://github.com/jameswu8206/Brain-wiki-james); links to it
+from here only resolve for the owner.
+
+## How I approach a problem
+
+My recurring failure mode: **simulate the statement literally, then patch** when
+it is slow or wrong (recompute per element, reuse finished answers instead of
+partial state, manage positions and boundaries by hand). The fix is to
+**reshape the problem into a state that updates step by step** before writing
+code, like a recursive filter `x[k+1] = f(x[k], u[k])` instead of recomputing
+over the whole history.
+
+1. **Per-element question.** Write `ans[i] = f(what?)` and split it into
+   independent parts (left / right, before / after, below / above).
+2. **Minimal sufficient state.** Can `state[i+1]` come from `state[i]` and
+   `x[i+1]` in O(1)? If not, what extra quantity makes it possible (e.g. min as
+   well as max when signs flip)?
+3. **Sweep direction from dependencies.** Fill in the order where everything you
+   depend on is already final (left→right, right→left, or both).
+4. **Special structure → state transition.** Zero → reset; pop → un-extend;
+   sign → swap max/min; finished prerequisite → decrement a counter. If I am
+   about to store positions to handle later, look for the transition instead.
+5. **Complexity budget before code.** Work per element × passes. Passes add;
+   nesting multiplies.
+6. **Stop-and-reformulate trigger.** A second patch to the same idea, or more
+   than about three indices / boundaries to keep consistent by hand, means the
+   formulation is wrong, not the code.
+7. **Adversarial tests from the structure.** Single element, all negative, zeros
+   at the ends, sorted / reverse-sorted, duplicates.
+
+| Problem | Literal model (what I did) | Reshaped state | Transition that absorbed the special case |
+| --- | --- | --- | --- |
+| [238](problems/LC%200238%20-%20Product%20of%20Array%20Except%20Self.md) | Recompute the product per index, cached by value | Running product from the left and from the right | "Except i" → two sweeps |
+| [155](problems/LC%200155%20-%20Min%20Stack.md) | Scan for the min; slice to pop | Min-so-far per stack level | Pop un-extends the state |
+| [152](problems/LC%200152%20-%20Maximum%20Product%20Subarray.md) | Store zero positions, negative counts, block halves | Running product per direction + best | Zero → reset; odd negatives → prefix or suffix |
+| [739](problems/LC%200739%20-%20Daily%20Temperatures.md) | Scan forward; bound by yesterday's answer | Final answers to the right | Fill right to left, jump over blocks |
+| [207](problems/LC%200207%20-%20Course%20Schedule.md) | Repeated passes over all courses | In-degree count + queue | Finished course → decrement dependents |
+
+After every solved problem, the entry answers three questions: **which model was
+wrong or overcomplicated, what reshape made it simple, and where else that
+reshape applies.**
+
+## Problem log
+
+| # | Problem | Difficulty | Pattern | Key lesson | Result | Next step |
+| --- | --- | --- | --- | --- | --- | --- |
+| 152 | [Maximum Product Subarray](problems/LC%200152%20-%20Maximum%20Product%20Subarray.md) | Medium | Prefix / suffix aggregate, reset at 0 | Only zeros and sign matter; an odd-negative block drops one end, so every answer is a **prefix or suffix** of a zero-free block. Two sweeps with a running max, reset after 0 | Solved with help: positives-only reset, then a hand-indexed block version (0/8 tests: value-as-index, missing last element, block/element index mix), then two sweeps; O(n) / O(1) | Max/min-ending-here one pass; LC 53, 918, 1567 |
+| 155 | [Min Stack](problems/LC%200155%20-%20Min%20Stack.md) | Medium | Stack with per-level aggregate | LIFO: a pop restores the exact earlier state, so store **min-so-far per level** and never recheck. Slicing copies (O(n)); a set has no order and merges duplicates | Solved with help: slice `pop` + scan `getMin` TLE (26.3 s vs 0.005 s locally), then parallel min stack, O(1) | `<=` space-saving variant; LC 716, 232 |
+| 160 | [Intersection of Two Linked Lists](problems/LC%200160%20-%20Intersection%20of%20Two%20Linked%20Lists.md) | Easy | Linked list, shared tail | Compare node **identity** (`is`), not `val`; Python variables are references like `ListNode*` | Solved, O(m+n) memory | O(1) space: length alignment, then the A→B / B→A two-pointer switch |
+| 169 | [Majority Element](problems/LC%200169%20-%20Majority%20Element.md) | Easy | Dict counting; Boyer–Moore vote | `max(d)` compares keys: use `max(d, key=d.get)`. Vote: cancel pairs of different values; majority > n/2 cannot run out. Temporary candidates are fine; without the guarantee, verify in a second pass | Solved with help: `max(lib)`, `in lib.keys()` (Py2 list scan); dict O(n)/O(n), vote O(n)/O(1) | LC 229 (> n/3, two candidates) |
+| 198 | [House Robber](problems/LC%200198%20-%20House%20Robber.md) | Medium | 1D DP over prefixes; take-or-skip | Don't decide forward; `best[i]` = best over `0..i` = `max(best[i-1], best[i-2]+nums[i])`. Each `best` stands for all plans of its prefix; keep one plan per "what the future can see" | Solved with help: odd/even parity, `best[i-1]` in rob case, preallocate + append; O(n) | Two-variable O(1); LC 213, 337, 740 |
+| 200 | [Number of Islands](problems/LC%200200%20-%20Number%20of%20Islands.md) | Medium | Grid flood fill (DFS); connected components | Don't find edges: **count on first touch, then erase the island**. Grid DFS = tree recursion with 4 children; erase before recursing. One-pass labelling fails on a U shape (needs Union-Find) | Solved with help: int/str mixing (31 vs 20 ms), then `int(x) != '1'` always true; O(mn) | Iterative BFS (recursion limit); Union-Find; LC 695, 463, 130, 994 |
+| 206 | [Reverse Linked List](problems/LC%200206%20-%20Reverse%20Linked%20List.md) | Easy | Linked list, in-place pointer reversal | The list is only the `.next` arrows: reverse = flip arrows. **Save the old `X.next` before overwriting it**; `cur = head` makes two names for one node, so `cur.next = prev` also changes `head.next` | Solved with help: returned a Python list, then flipped before saving (lost node 2); O(n) / O(1) | Recursive version; LC 92, 24, 25, 234 |
+| 207 | [Course Schedule](problems/LC%200207%20-%20Course%20Schedule.md) | Medium | Topological sort (Kahn's); cycle detection | "Take any course whose prerequisites are done until stuck"; stuck = cycle. Re-check a course only when a prerequisite finishes: count + who-waits-on-me + queue is O(V+E) | Solved with help (9 attempts): reversed pair direction, fixed pass count, correct-but-TLE rescans, list membership; then Kahn's after hints (rebuilt ready list, miscounted `studied`); O(V+E) | LC 210 without looking; 1136, 269 |
+| 208 | [Implement Trie (Prefix Tree)](problems/LC%200208%20-%20Implement%20Trie%20%28Prefix%20Tree%29.md) | Medium | Trie: dict of children + end flag | A set answers exact match, not prefix. Share prefixes in a tree; walk with a **local cursor** (never move `self.root`); `insert` only ever sets `is_end = True` | Solved with help: list scan (6.96 s vs 0.06 s), moved root, cleared `is_end`, generator in `if`; O(L) per op | `_walk` refactor; LC 211, 648, 1268, 212 |
+| 221 | [Maximal Square](problems/LC%200221%20-%20Maximal%20Square.md) | Medium | 2D grid DP, anchored at the cell | dp = biggest square **ending** at this cell, `1 + min(up, left, diag)`; the global best is a separate running max. Brute force was O(N⁵) | Solved with help: L-shape check, TLE brute force, `[[0]*n]*m` aliasing; O(mn) | 1D-row DP; LC 1277, 62, 64, 85 |
+| 226 | [Invert Binary Tree](problems/LC%200226%20-%20Invert%20Binary%20Tree.md) | Easy | Tree recursion; base case on `None` | Base case is the **empty tree**, not the leaf; then one-child cases vanish (swapping with `None` is still a swap). Return `root` after mutating | Solved (6 attempts), O(n) / O(h) | Iterative BFS version; LC 104, 100, 101 |
+| 236 | [Lowest Common Ancestor of a Binary Tree](problems/LC%200236%20-%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.md) | Medium | Tree recursion + backtracking; post-order combine | A tree has no index: recurse on children. Paths: append down, pop on a dead end. One-pass: each call reports what its subtree found; first node with reports from both sides is the LCA | Solved two ways: two paths, then one-pass post-order; O(n) / O(h) | BST variant LC 235; post-order template on LC 104, 543 |
+| 238 | [Product of Array Except Self](problems/LC%200238%20-%20Product%20of%20Array%20Except%20Self.md) | Medium | Prefix / suffix aggregate | `ans[i]` = left-of-i × right-of-i, each a **running** product (O(1) per step). Passes add, nesting multiplies. Exclusive prefix (store before multiply) removes edge cases | Solved: value cache O(D·n) (O(n) only via ±30), then inclusive prefix/suffix O(n) | Exclusive O(1)-space version; LC 42, 303, 560, 152 |
+| 739 | [Daily Temperatures](problems/LC%200739%20-%20Daily%20Temperatures.md) | Medium | Next greater element; reuse later answers | Reusing yesterday's answer only stops a scan early, so it stays O(n²). Loop right to left so the answers of later days are final, then **jump** `j += ans[j]` over whole blocks | Solved with help (5 attempts): right-to-left jumps, O(n) | Monotonic stack (left to right); LC 496, 503, 901 |
+
+## Patterns seen so far
+
+| Pattern | Problems | Concept to read |
+| --- | --- | --- |
+| Linked list traversal / shared tail; in-place reversal (prev / cur / saved next) | 160, 206; next: 92, 24, 25, 234 | [Linked-list traversal](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#linked-list-traversal-and-reversal); [pointers and what `p->next` means](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Pointers%2C%20Arrays%2C%20Strings%2C%20and%20Lifetime.md#arrays-and-pointers) |
+| Tree recursion / backtracking to a target | 236 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); depth-first call tree in [merge sort](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#merge-sort-recursive-windows-and-the-three-pointer-merge) |
+| Post-order: recurse into children, combine at the parent | 236 (method 2), 226 (swap, order-free); next: 104, 100, 101, 543, 124 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); worked comparison in [LC 236, method 2](problems/LC%200236%20-%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.md#method-2-one-pass-post-order-recursion) |
+| Shared prefix / shared tail of two sequences | 160, 236 | none yet (160 compares tails backward, 236 compares path heads forward) |
+| Next greater element: monotonic stack / jumping over final answers | 739; next: 496, 503, 901, 84, 42 | none yet; worked trace and the right-to-left jump in [LC 739](problems/LC%200739%20-%20Daily%20Temperatures.md#my-approach). Container background: [stack and queue trade-offs](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#stack-and-queue-trade-offs) |
+| 2D grid DP: value anchored at a cell, fill order makes neighbours final | 221; next: 1277, 62, 64, 85 | none yet; coverage picture and "ends here vs best so far" in [LC 221](problems/LC%200221%20-%20Maximal%20Square.md#why-1--minup-left-diag) |
+| Grid flood fill / connected components: count on first touch, erase the component | 200; next: 695, 463, 130, 417, 994 | none yet; picture and the U-shape counterexample in [LC 200](problems/LC%200200%20-%20Number%20of%20Islands.md#mistakes-in-order). Recursion shape: [recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd) |
+| Trie / prefix tree: dict `char → node` + `is_end` | 208; next: 211, 648, 1268, 212 | none yet; picture and set-vs-trie argument in [LC 208](problems/LC%200208%20-%20Implement%20Trie%20%28Prefix%20Tree%29.md#problem-and-pattern) |
+| Topological sort / dependency order (Kahn's: in-degree count + queue) | 207; next: 210, 1136, 269 | none yet; three-part table and timings in [LC 207](problems/LC%200207%20-%20Course%20Schedule.md#my-approach) |
+| 1D DP over prefixes: take or skip the current item; state = what the future needs to know | 198; next: 213, 337, 740, 70 | none yet; optimal-substructure and swap argument in [LC 198](problems/LC%200198%20-%20House%20Robber.md#mental-model) |
+| Counting / voting: dict frequency; Boyer–Moore pair cancellation | 169; next: 229 | none yet; pairing proof and the > n/2 requirement in [LC 169](problems/LC%200169%20-%20Majority%20Element.md#mental-model) |
+| Prefix / suffix aggregate: "everything except i" = exclusive prefix × exclusive suffix (running value from each side) | 238, 152 (reset at 0); next: 42, 303, 560 | none yet; template and exclusive-vs-inclusive in [LC 238](problems/LC%200238%20-%20Product%20of%20Array%20Except%20Self.md#mental-model) |
+| Stack with per-level aggregate (parallel min/max stack): LIFO keeps buried summaries valid | 155; next: 716, 232 | none yet; trace and LIFO argument in [LC 155](problems/LC%200155%20-%20Min%20Stack.md#mental-model); container costs in [stack and queue trade-offs](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#stack-and-queue-trade-offs) |
+
+## Recurring mistakes to check before submitting
+
+Collected across entries; add a line when a mistake shows up a second time.
+
+- **Identity vs value:** on node problems, `a is b` (same object) is usually what
+  the problem means; `a.val == b.val` is a different question. (160; 236 used
+  `==`, which only works because `TreeNode` has no `__eq__`; 739 did the
+  reverse: `x is not 0` on numbers, where `!=` is correct;
+  200: `int(x) != '1'` compares int with str and is always `True`, silently.
+  Keep one type per container)
+- **Loop stops one early:** `while node.next is not None` skips the last node;
+  use `while node is not None` when every node must be visited. (160)
+- **Python negative index:** `arr[-1]` is the last element, not an error. Check
+  the index bound *before* indexing. (160; 198 avoided it: `best[i-2]` at
+  `i = 1` would read `best[-1]`, so `best[1]` is set explicitly)
+- **`for i in len(x)`:** `len` returns an int, which is not iterable; use
+  `range(len(x))` or iterate the items directly. (208, 207)
+- **Treating a linked structure like an array:** list and tree nodes have no
+  index (`root[0]`, `for i in root` fail). Move by following `.next` /
+  `.left` / `.right`; for a whole tree, recurse. (160: walk, no `p+1`; 236;
+  206: reordering a Python list of nodes does not change their `.next`)
+- **One call sees one level; recursion sees all:** if a helper only checks
+  `node.left`/`node.right`, it must call itself on them. Each call appends only
+  its own node. (236, **twice**: `find_path`, then `node.left is p` in method 2)
+- **Missing or partial base case / fall-through:** start every tree recursion
+  with `if node is None: return ...`; make every branch return, because Python
+  silently returns `None` at the end of a function. (236 method 2; 226: leaf
+  as base case crashed on one-child nodes and `[]`, and `return root` was missing;
+  200 got it right: call on all 4 neighbours and let the base case filter)
+- **Calling a method by its bare name:** inside a class, `invertTree(...)`
+  is a `NameError`; use `self.invertTree(...)` or a nested helper, and keep
+  the call matching the helper's parameters. (236, 226)
+- **Naming swapped dimensions:** `row = len(matrix[0])` is the width. Name
+  by meaning (`m` rows, `n` cols) and index `matrix[row][col]`. (221)
+- **Two names, one object:** `cur = head` copies a reference; writing
+  `cur.next` also changes `head.next`. Read/save any field before overwriting it
+  through another name. (206: lost the rest of the list; 221: see below)
+- **List-of-lists aliasing:** `[[0]*n]*m` is m references to one row; use
+  `[[0]*n for _ in range(m)]`. Can pass the examples and still be wrong. (221)
+- **Correct but TLE means the idea is the problem:** before adding branches or
+  micro-fixes, count the worst-case work (passes × items × cost per check) and
+  find the input that maximizes it. (739: bounded rescans; 207: repeated passes,
+  89 s, then `in` on a list inside the pass loop, 7.6 s; 155: list slicing in
+  `pop` copies the list, plus an O(n) `getMin` scan)
+- **Modifying a `for` loop variable:** `j += 1` (or `j += ans[j]`) inside
+  `for j in range(...)` is overwritten on the next iteration; use `while` if you
+  need to move the index yourself. (739: lost the jump; 238: dead `j += 1`)
+- **Index vs value:** `for i in nums` gives values; storing that as an index
+  (`start = i`) silently builds a wrong `range`, and negative values wrap around.
+  Use `enumerate` or `range(len(...))` when you need positions. (152)
+- **Initial best of 0:** if the answer can be negative, start from `nums[0]`
+  (or `-inf`), not 0. (152)
+- **Return type:** return what the signature asks for (a node, an index, a list),
+  not a printed value or a Python list of nodes. (160, 206)
+
+## How to add an entry
+
+1. Copy [TEMPLATE.md](TEMPLATE.md) into `problems/LC <4-digit number> - <Title>.md`.
+2. Fill it in briefly: problem and pattern, my approach, mistakes in order (with
+   why), mental model, reshape and transfer, next step, evidence.
+3. Add one row to **Problem log** above. If the pattern is new, add a row to
+   **Patterns seen so far**; if no concept page exists yet, leave the cell as
+   "none yet" rather than writing a concept inside the log. If the reshape is a
+   clear example, add a row to the table in **How I approach a problem**.
+4. If a mistake repeats an earlier one, add it to **Recurring mistakes**.
+5. Run `python3 tools/check_links.py` and add a one-line entry to
+   [CHANGELOG.md](CHANGELOG.md).
