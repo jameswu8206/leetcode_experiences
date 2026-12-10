@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-10 — LC 139 word break
+
+Added the **LC 139** log: reachable-cut DP with an `ok[0]` sentinel, four mistakes in order (length sum, greedy cursor, size-n fencepost, "closest T" reasoning), stepping-stone picture, length-n variant compared, `maxlen` next step. README: problem-log row, protocol-table row, 139 added to the 1D-DP pattern row, two new recurring mistakes (fencepost / missing empty state; greedy commit). Checked on 50,000 random cases.
+
 ## 2026-12-10 — LC 146 LRU cache, LC 142 / 141 linked list cycle
 
 Added logs for **LC 146** (touch-on-every-access with an ordered dict, `next(iter(d))` explained, five mistakes ending in the LeetCode Python 2.7 dict-order failure), **LC 142** (visited set of node identities, why the first repeat is the entry, Floyd as next step) and **LC 141** (same loop, bool return). README: three log rows, two pattern rows (cycle detection; hash map + recency order), recurring-mistake updates (identity vs value, return type) and two new lines (LeetCode "Python" = 2.7; hand-kept counter). Checked with Python 3 on 20,000 random cases each.

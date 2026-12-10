@@ -44,6 +44,7 @@ over the whole history.
 | [152](problems/LC%200152%20-%20Maximum%20Product%20Subarray.md) | Store zero positions, negative counts, block halves | Running product per direction + best | Zero → reset; odd negatives → prefix or suffix |
 | [739](problems/LC%200739%20-%20Daily%20Temperatures.md) | Scan forward; bound by yesterday's answer | Final answers to the right | Fill right to left, jump over blocks |
 | [207](problems/LC%200207%20-%20Course%20Schedule.md) | Repeated passes over all courses | In-degree count + queue | Finished course → decrement dependents |
+| [139](problems/LC%200139%20-%20Word%20Break.md) | Sum word lengths; then greedy jump to the first word | Every reachable cut `ok[i]` (sentinel `ok[0]`) | Word = jump from a reachable cut; never commit |
 
 After every solved problem, the entry answers three questions: **which model was
 wrong or overcomplicated, what reshape made it simple, and where else that
@@ -53,6 +54,7 @@ reshape applies.**
 
 | # | Problem | Difficulty | Pattern | Key lesson | Result | Next step |
 | --- | --- | --- | --- | --- | --- | --- |
+| 139 | [Word Break](problems/LC%200139%20-%20Word%20Break.md) | Medium | 1D DP over prefixes; reachability over cuts | `ok[i]` = first `i` letters split; `ok[i]` if some reachable `j` has `s[j:i]` a word. Keep **all** reachable cuts (greedy commits); n letters → **n+1 cuts**, `ok[0] = True` sentinel | Solved with help: length sum, greedy cursor, size-n list (fencepost), then `n+1` DP; O(n²·L) | `maxlen` bound on `j`; LC 140, 91, 322 |
 | 141 | [Linked List Cycle](problems/LC%200141%20-%20Linked%20List%20Cycle.md) | Easy | Cycle detection; visited set of nodes | Same loop as 142; the signature asks for a **bool**: `return node is not None`. Easy vs Medium only differs in the O(1) Floyd version (detect vs locate the entry) | Solved (returned the node first); O(n) / O(n) | Floyd phase 1 (slow/fast meet) |
 | 142 | [Linked List Cycle II](problems/LC%200142%20-%20Linked%20List%20Cycle%20II.md) | Medium | Cycle detection; visited set of node identities | A cycle = the **same object** again, not the same value. Set of nodes; both stop conditions in the `while`; the first repeat is the entry because nothing points back into the tail | Solved with help: tracked `val` in a list (repeats, O(n²)), then set of nodes; O(n) / O(n) | Floyd + reset to head (`L = kC − x`); LC 287 |
 | 146 | [LRU Cache](problems/LC%200146%20-%20LRU%20Cache.md) | Medium | Hash map + recency order | Recency is an order over **all** keys; every `get`/`put` touches (delete + reinsert, since assignment keeps the old position); evict `next(iter(d))`. Size from `len`, not a counter | Solved with help: single `recent` var, no touch on `get`/update, drifting counter, then correct logic failing on LeetCode "Python" 2.7 (unordered dicts) → Python3 | Hash map + doubly linked list; `OrderedDict`; LC 460 |
@@ -88,7 +90,7 @@ reshape applies.**
 | Grid flood fill / connected components: count on first touch, erase the component | 200; next: 695, 463, 130, 417, 994 | none yet; picture and the U-shape counterexample in [LC 200](problems/LC%200200%20-%20Number%20of%20Islands.md#mistakes-in-order). Recursion shape: [recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd) |
 | Trie / prefix tree: dict `char → node` + `is_end` | 208; next: 211, 648, 1268, 212 | none yet; picture and set-vs-trie argument in [LC 208](problems/LC%200208%20-%20Implement%20Trie%20%28Prefix%20Tree%29.md#problem-and-pattern) |
 | Topological sort / dependency order (Kahn's: in-degree count + queue) | 207; next: 210, 1136, 269 | none yet; three-part table and timings in [LC 207](problems/LC%200207%20-%20Course%20Schedule.md#my-approach) |
-| 1D DP over prefixes: take or skip the current item; state = what the future needs to know | 198; next: 213, 337, 740, 70 | none yet; optimal-substructure and swap argument in [LC 198](problems/LC%200198%20-%20House%20Robber.md#mental-model) |
+| 1D DP over prefixes: take or skip the current item; state = what the future needs to know | 198, 139 (reachable cuts, sentinel `ok[0]`); next: 213, 337, 740, 70, 140, 91, 322 | none yet; optimal-substructure and swap argument in [LC 198](problems/LC%200198%20-%20House%20Robber.md#mental-model); stepping-stone picture in [LC 139](problems/LC%200139%20-%20Word%20Break.md#mental-model) |
 | Counting / voting: dict frequency; Boyer–Moore pair cancellation | 169; next: 229 | none yet; pairing proof and the > n/2 requirement in [LC 169](problems/LC%200169%20-%20Majority%20Element.md#mental-model) |
 | Prefix / suffix aggregate: "everything except i" = exclusive prefix × exclusive suffix (running value from each side) | 238, 152 (reset at 0); next: 42, 303, 560 | none yet; template and exclusive-vs-inclusive in [LC 238](problems/LC%200238%20-%20Product%20of%20Array%20Except%20Self.md#mental-model) |
 | Stack with per-level aggregate (parallel min/max stack): LIFO keeps buried summaries valid | 155; next: 716, 232 | none yet; trace and LIFO argument in [LC 155](problems/LC%200155%20-%20Min%20Stack.md#mental-model); container costs in [stack and queue trade-offs](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#stack-and-queue-trade-offs) |
@@ -150,6 +152,14 @@ Collected across entries; add a line when a mistake shows up a second time.
   Use `enumerate` or `range(len(...))` when you need positions. (152)
 - **Initial best of 0:** if the answer can be negative, start from `nums[0]`
   (or `-inf`), not 0. (152)
+- **Fencepost / missing empty state:** n items have n+1 boundaries; a DP over
+  prefixes needs a slot for the empty prefix. Size `n+1` with a sentinel
+  (`ok[0] = True`) instead of special-casing the first step, like a dummy head
+  node. (139: size-n `ok` returned the answer for `s` minus its last letter;
+  148: dummy head in merge)
+- **Committing to one choice (greedy) when a later step may need another:**
+  keep every reachable state instead. (198: odd/even parity; 139: jump to the
+  first word found)
 - **Return type:** return what the signature asks for (a node, an index, a list),
   not a printed value or a Python list of nodes. (160, 206; 141: returned the
   node where a `bool` was asked — reread the signature when reusing a loop)
