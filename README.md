@@ -53,6 +53,9 @@ reshape applies.**
 
 | # | Problem | Difficulty | Pattern | Key lesson | Result | Next step |
 | --- | --- | --- | --- | --- | --- | --- |
+| 141 | [Linked List Cycle](problems/LC%200141%20-%20Linked%20List%20Cycle.md) | Easy | Cycle detection; visited set of nodes | Same loop as 142; the signature asks for a **bool**: `return node is not None`. Easy vs Medium only differs in the O(1) Floyd version (detect vs locate the entry) | Solved (returned the node first); O(n) / O(n) | Floyd phase 1 (slow/fast meet) |
+| 142 | [Linked List Cycle II](problems/LC%200142%20-%20Linked%20List%20Cycle%20II.md) | Medium | Cycle detection; visited set of node identities | A cycle = the **same object** again, not the same value. Set of nodes; both stop conditions in the `while`; the first repeat is the entry because nothing points back into the tail | Solved with help: tracked `val` in a list (repeats, O(n²)), then set of nodes; O(n) / O(n) | Floyd + reset to head (`L = kC − x`); LC 287 |
+| 146 | [LRU Cache](problems/LC%200146%20-%20LRU%20Cache.md) | Medium | Hash map + recency order | Recency is an order over **all** keys; every `get`/`put` touches (delete + reinsert, since assignment keeps the old position); evict `next(iter(d))`. Size from `len`, not a counter | Solved with help: single `recent` var, no touch on `get`/update, drifting counter, then correct logic failing on LeetCode "Python" 2.7 (unordered dicts) → Python3 | Hash map + doubly linked list; `OrderedDict`; LC 460 |
 | 148 | [Sort List](problems/LC%200148%20-%20Sort%20List.md) | Medium | Merge sort; representation boundary | Pick **one representation** per function. Node position = a `ListNode*` you move, not an index; split = slow/fast + cut, merge = relink behind a dummy | Solved with help via nodes → list → nodes (mixed types, leftover by total length, moved `head` before returning); O(n log n) / O(n) | Node form: LC 21, 876, then 148 again; bottom-up O(1) space |
 | 152 | [Maximum Product Subarray](problems/LC%200152%20-%20Maximum%20Product%20Subarray.md) | Medium | Prefix / suffix aggregate, reset at 0 | Only zeros and sign matter; an odd-negative block drops one end, so every answer is a **prefix or suffix** of a zero-free block. Two sweeps with a running max, reset after 0 | Solved with help: positives-only reset, then a hand-indexed block version (0/8 tests: value-as-index, missing last element, block/element index mix), then two sweeps; O(n) / O(1) | Max/min-ending-here one pass; LC 53, 918, 1567 |
 | 155 | [Min Stack](problems/LC%200155%20-%20Min%20Stack.md) | Medium | Stack with per-level aggregate | LIFO: a pop restores the exact earlier state, so store **min-so-far per level** and never recheck. Slicing copies (O(n)); a set has no order and merges duplicates | Solved with help: slice `pop` + scan `getMin` TLE (26.3 s vs 0.005 s locally), then parallel min stack, O(1) | `<=` space-saving variant; LC 716, 232 |
@@ -75,6 +78,8 @@ reshape applies.**
 | --- | --- | --- |
 | Linked list traversal / shared tail; in-place reversal (prev / cur / saved next) | 160, 206; next: 92, 24, 25, 234 | [Linked-list traversal](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#linked-list-traversal-and-reversal); [pointers and what `p->next` means](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Pointers%2C%20Arrays%2C%20Strings%2C%20and%20Lifetime.md#arrays-and-pointers) |
 | Merge sort on a linked list: slow/fast split + cut, merge by relinking (dummy + tail) | 148 (list version only); next: 21, 876, 234, 143, 23 | none yet; list→node translation table in [LC 148](problems/LC%200148%20-%20Sort%20List.md#mental-model) |
+| Cycle detection: visited set of node identities; Floyd slow/fast (+ reset to head for the entry) | 141, 142 (set versions); next: Floyd for both, 287, 202 | none yet; entry argument and `L = kC − x` in [LC 142](problems/LC%200142%20-%20Linked%20List%20Cycle%20II.md#next-step) |
+| Hash map + recency order (ordered dict, or map → doubly-linked-list node): touch on every access, evict the front | 146; next: linked-list version, 460, 432 | none yet; `next(iter(d))` and touch rule in [LC 146](problems/LC%200146%20-%20LRU%20Cache.md#my-approach) |
 | Tree recursion / backtracking to a target | 236 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); depth-first call tree in [merge sort](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#merge-sort-recursive-windows-and-the-three-pointer-merge) |
 | Post-order: recurse into children, combine at the parent | 236 (method 2), 226 (swap, order-free); next: 104, 100, 101, 543, 124 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); worked comparison in [LC 236, method 2](problems/LC%200236%20-%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.md#method-2-one-pass-post-order-recursion) |
 | Shared prefix / shared tail of two sequences | 160, 236 | none yet (160 compares tails backward, 236 compares path heads forward) |
@@ -97,7 +102,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   `==`, which only works because `TreeNode` has no `__eq__`; 739 did the
   reverse: `x is not 0` on numbers, where `!=` is correct;
   200: `int(x) != '1'` compares int with str and is always `True`, silently.
-  Keep one type per container)
+  Keep one type per container; 142: stored `node.val` in "seen", so repeated
+  values looked like a cycle — store the nodes)
 - **Loop stops one early:** `while node.next is not None` skips the last node;
   use `while node is not None` when every node must be visited. (160)
 - **Python negative index:** `arr[-1]` is the last element, not an error. Check
@@ -145,7 +151,14 @@ Collected across entries; add a line when a mistake shows up a second time.
 - **Initial best of 0:** if the answer can be negative, start from `nums[0]`
   (or `-inf`), not 0. (152)
 - **Return type:** return what the signature asks for (a node, an index, a list),
-  not a printed value or a Python list of nodes. (160, 206)
+  not a printed value or a Python list of nodes. (160, 206; 141: returned the
+  node where a `bool` was asked — reread the signature when reusing a loop)
+- **LeetCode "Python" is 2.7:** the `class X(object)` template means Python 2.
+  Dicts are unordered there and `d.keys()` is a list scan. Pick **Python3**.
+  (169: `in lib.keys()`; 146: correct LRU logic failed because dict order is by
+  hash slot)
+- **Hand-kept counter next to a container:** a second source of truth drifts
+  (e.g. `+= 1` on an update that added nothing). Use `len(container)`. (146)
 
 ## How to add an entry
 
