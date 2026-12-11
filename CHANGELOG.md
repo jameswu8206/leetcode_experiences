@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-11 — LC 136 single number, LC 647 palindromic substrings
+
+Added logs for **LC 136** (dict count → set toggle, set has no index, XOR as the per-bit toggle left as next step, link to Boyer–Moore cancellation in 169) and **LC 647** (why a prefix running total fails, expand around center, three mistakes: House Robber framing, read before bounds check, shared counter also returned). README: two log rows, protocol-table row for 647, 136 merged into the counting/cancellation pattern row, new palindrome pattern row, 647 added to two recurring mistakes (bounds before indexing; second source of truth). Checked with Python 3 on 20,000 random cases each (647 against an O(n³) brute force).
+
 ## 2026-12-10 — LC 139 word break
 
 Added the **LC 139** log: reachable-cut DP with an `ok[0]` sentinel, four mistakes in order (length sum, greedy cursor, size-n fencepost, "closest T" reasoning), stepping-stone picture, length-n variant compared, `maxlen` next step. README: problem-log row, protocol-table row, 139 added to the 1D-DP pattern row, two new recurring mistakes (fencepost / missing empty state; greedy commit). Checked on 50,000 random cases.

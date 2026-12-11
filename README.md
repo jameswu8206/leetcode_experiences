@@ -45,6 +45,7 @@ over the whole history.
 | [739](problems/LC%200739%20-%20Daily%20Temperatures.md) | Scan forward; bound by yesterday's answer | Final answers to the right | Fill right to left, jump over blocks |
 | [207](problems/LC%200207%20-%20Course%20Schedule.md) | Repeated passes over all courses | In-degree count + queue | Finished course → decrement dependents |
 | [139](problems/LC%200139%20-%20Word%20Break.md) | Sum word lengths; then greedy jump to the first word | Every reachable cut `ok[i]` (sentinel `ok[0]`) | Word = jump from a reachable cut; never commit |
+| [647](problems/LC%200647%20-%20Palindromic%20Substrings.md) | Running total over prefixes (House Robber) | Interval `(l, r)` grown from each of 2n−1 centers | Both ends match → +1, move both out; bounds in the loop guard |
 
 After every solved problem, the entry answers three questions: **which model was
 wrong or overcomplicated, what reshape made it simple, and where else that
@@ -54,6 +55,7 @@ reshape applies.**
 
 | # | Problem | Difficulty | Pattern | Key lesson | Result | Next step |
 | --- | --- | --- | --- | --- | --- | --- |
+| 136 | [Single Number](problems/LC%200136%20-%20Single%20Number.md) | Easy | Pair cancellation; set toggle → XOR | "Exactly twice" → pairs **cancel**: add on first sight, remove on second, the leftover is the answer. XOR = the same toggle per bit in one `int`. A set has no index: `pop()` / `next(iter(s))` | Solved: dict count O(n) space, then set toggle (still O(n) worst case) | XOR version O(1); LC 268, 389, 137, 260 |
 | 139 | [Word Break](problems/LC%200139%20-%20Word%20Break.md) | Medium | 1D DP over prefixes; reachability over cuts | `ok[i]` = first `i` letters split; `ok[i]` if some reachable `j` has `s[j:i]` a word. Keep **all** reachable cuts (greedy commits); n letters → **n+1 cuts**, `ok[0] = True` sentinel | Solved with help: length sum, greedy cursor, size-n list (fencepost), then `n+1` DP; O(n²·L) | `maxlen` bound on `j`; LC 140, 91, 322 |
 | 141 | [Linked List Cycle](problems/LC%200141%20-%20Linked%20List%20Cycle.md) | Easy | Cycle detection; visited set of nodes | Same loop as 142; the signature asks for a **bool**: `return node is not None`. Easy vs Medium only differs in the O(1) Floyd version (detect vs locate the entry) | Solved (returned the node first); O(n) / O(n) | Floyd phase 1 (slow/fast meet) |
 | 142 | [Linked List Cycle II](problems/LC%200142%20-%20Linked%20List%20Cycle%20II.md) | Medium | Cycle detection; visited set of node identities | A cycle = the **same object** again, not the same value. Set of nodes; both stop conditions in the `while`; the first repeat is the entry because nothing points back into the tail | Solved with help: tracked `val` in a list (repeats, O(n²)), then set of nodes; O(n) / O(n) | Floyd + reset to head (`L = kC − x`); LC 287 |
@@ -72,6 +74,7 @@ reshape applies.**
 | 226 | [Invert Binary Tree](problems/LC%200226%20-%20Invert%20Binary%20Tree.md) | Easy | Tree recursion; base case on `None` | Base case is the **empty tree**, not the leaf; then one-child cases vanish (swapping with `None` is still a swap). Return `root` after mutating | Solved (6 attempts), O(n) / O(h) | Iterative BFS version; LC 104, 100, 101 |
 | 236 | [Lowest Common Ancestor of a Binary Tree](problems/LC%200236%20-%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.md) | Medium | Tree recursion + backtracking; post-order combine | A tree has no index: recurse on children. Paths: append down, pop on a dead end. One-pass: each call reports what its subtree found; first node with reports from both sides is the LCA | Solved two ways: two paths, then one-pass post-order; O(n) / O(h) | BST variant LC 235; post-order template on LC 104, 543 |
 | 238 | [Product of Array Except Self](problems/LC%200238%20-%20Product%20of%20Array%20Except%20Self.md) | Medium | Prefix / suffix aggregate | `ans[i]` = left-of-i × right-of-i, each a **running** product (O(1) per step). Passes add, nesting multiplies. Exclusive prefix (store before multiply) removes edge cases | Solved: value cache O(D·n) (O(n) only via ±30), then inclusive prefix/suffix O(n) | Exclusive O(1)-space version; LC 42, 303, 560, 152 |
+| 647 | [Palindromic Substrings](problems/LC%200647%20-%20Palindromic%20Substrings.md) | Medium | Expand around center; interval state | Palindrome depends on **both ends** → state is `(l, r)`, not a prefix total (`"abc"`/`"bca"` both 3, +1 vs +2). 2n−1 centers, +1 per matching expansion. Guard `while l>=0 and r<len(s) and s[l]==s[r]` | Solved with help: House Robber prefix sum idea, read before bounds check (`IndexError`), shared counter also returned (double count); O(n²) / O(1) | LC 5 same helper; 2D DP version; LC 516, 131 |
 | 739 | [Daily Temperatures](problems/LC%200739%20-%20Daily%20Temperatures.md) | Medium | Next greater element; reuse later answers | Reusing yesterday's answer only stops a scan early, so it stays O(n²). Loop right to left so the answers of later days are final, then **jump** `j += ans[j]` over whole blocks | Solved with help (5 attempts): right-to-left jumps, O(n) | Monotonic stack (left to right); LC 496, 503, 901 |
 
 ## Patterns seen so far
@@ -91,7 +94,8 @@ reshape applies.**
 | Trie / prefix tree: dict `char → node` + `is_end` | 208; next: 211, 648, 1268, 212 | none yet; picture and set-vs-trie argument in [LC 208](problems/LC%200208%20-%20Implement%20Trie%20%28Prefix%20Tree%29.md#problem-and-pattern) |
 | Topological sort / dependency order (Kahn's: in-degree count + queue) | 207; next: 210, 1136, 269 | none yet; three-part table and timings in [LC 207](problems/LC%200207%20-%20Course%20Schedule.md#my-approach) |
 | 1D DP over prefixes: take or skip the current item; state = what the future needs to know | 198, 139 (reachable cuts, sentinel `ok[0]`); next: 213, 337, 740, 70, 140, 91, 322 | none yet; optimal-substructure and swap argument in [LC 198](problems/LC%200198%20-%20House%20Robber.md#mental-model); stepping-stone picture in [LC 139](problems/LC%200139%20-%20Word%20Break.md#mental-model) |
-| Counting / voting: dict frequency; Boyer–Moore pair cancellation | 169; next: 229 | none yet; pairing proof and the > n/2 requirement in [LC 169](problems/LC%200169%20-%20Majority%20Element.md#mental-model) |
+| Counting / voting / cancellation: dict frequency; Boyer–Moore (different values cancel); set toggle / XOR (equal pairs cancel) | 169, 136; next: 229, 268, 389, 137, 260 | none yet; pairing proof and the > n/2 requirement in [LC 169](problems/LC%200169%20-%20Majority%20Element.md#mental-model) |
+| Palindromes: expand around center (2n−1 centers); interval DP `dp[l][r]` from `dp[l+1][r-1]` | 647; next: 5, 516, 131 | none yet; prefix-count counterexample and short-circuit guard in [LC 647](problems/LC%200647%20-%20Palindromic%20Substrings.md#mistakes-in-order) |
 | Prefix / suffix aggregate: "everything except i" = exclusive prefix × exclusive suffix (running value from each side) | 238, 152 (reset at 0); next: 42, 303, 560 | none yet; template and exclusive-vs-inclusive in [LC 238](problems/LC%200238%20-%20Product%20of%20Array%20Except%20Self.md#mental-model) |
 | Stack with per-level aggregate (parallel min/max stack): LIFO keeps buried summaries valid | 155; next: 716, 232 | none yet; trace and LIFO argument in [LC 155](problems/LC%200155%20-%20Min%20Stack.md#mental-model); container costs in [stack and queue trade-offs](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#stack-and-queue-trade-offs) |
 
@@ -110,7 +114,9 @@ Collected across entries; add a line when a mistake shows up a second time.
   use `while node is not None` when every node must be visited. (160)
 - **Python negative index:** `arr[-1]` is the last element, not an error. Check
   the index bound *before* indexing. (160; 198 avoided it: `best[i-2]` at
-  `i = 1` would read `best[-1]`, so `best[1]` is set explicitly)
+  `i = 1` would read `best[-1]`, so `best[1]` is set explicitly;
+  647: compared `s[l] == s[r]` before the bounds check → `IndexError`. Put the
+  bounds first in one `while` guard and let `and` short-circuit)
 - **`for i in len(x)`:** `len` returns an int, which is not iterable; use
   `range(len(x))` or iterate the items directly. (208, 207)
 - **Treating a linked structure like an array:** list and tree nodes have no
@@ -167,8 +173,11 @@ Collected across entries; add a line when a mistake shows up a second time.
   Dicts are unordered there and `d.keys()` is a list scan. Pick **Python3**.
   (169: `in lib.keys()`; 146: correct LRU logic failed because dict order is by
   hash slot)
-- **Hand-kept counter next to a container:** a second source of truth drifts
-  (e.g. `+= 1` on an update that added nothing). Use `len(container)`. (146)
+- **Hand-kept counter next to a container / second source of truth:** a
+  second copy of a quantity drifts (e.g. `+= 1` on an update that added
+  nothing). Use `len(container)`. (146; 647: counted in shared
+  `self.accumulated` **and** added the returned running total → double count.
+  A helper returns its result *or* mutates shared state, not both)
 
 ## How to add an entry
 
