@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-13 — LC 128 longest consecutive, LC 124 max path sum, LC 322 coin change
+
+Added logs for **LC 128** (hash set + consume-on-visit, amortized O(n), consume vs canonical-start table), **LC 124** (return one arm / record the bend, `[1,2,null,3,4]` counterexample, `None` vs neutral `0` gain, every path counted at its top node) and **LC 322** (greedy counterexample, last-coin recurrence, memo vs table vs BFS, pull vs push, BFS `pop(q[0])` and missing level-snapshot bugs). README: three log rows, two protocol-table rows, 124 added to the post-order row, 322 to the 1D-DP row, two new pattern rows (hash-set count-once; unit-edge BFS), recurring-mistake updates (index vs value, greedy commit, neutral sentinel). Checked with Python 3: 128 on 20,000 random arrays, 124 against an all-pairs brute force on 5,000 random trees, 322 BFS against the dp table on 20,000 cases.
+
 ## 2026-12-11 — LC 136 single number, LC 647 palindromic substrings
 
 Added logs for **LC 136** (dict count → set toggle, set has no index, XOR as the per-bit toggle left as next step, link to Boyer–Moore cancellation in 169) and **LC 647** (why a prefix running total fails, expand around center, three mistakes: House Robber framing, read before bounds check, shared counter also returned). README: two log rows, protocol-table row for 647, 136 merged into the counting/cancellation pattern row, new palindrome pattern row, 647 added to two recurring mistakes (bounds before indexing; second source of truth). Checked with Python 3 on 20,000 random cases each (647 against an O(n³) brute force).
