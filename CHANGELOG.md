@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-14 — LC 494 target sum, LC 461 Hamming distance
+
+Added logs for **LC 494** (per-node buffer reset bug with the `[1]*5`, 3 counterexample, list O(2ⁿ) → `{sum: ways}` dict DP, base case `{0: 1}`, reusable counting-DP template, subset-sum reduction as next step) and **LC 461** (bit lists with a dead length check → XOR + `bit_count`, Brian Kernighan `n & (n-1)`, LC 477 as next step). README: two log rows, protocol-table row for 494, two new pattern rows (counting DP over states; bit manipulation), new recurring mistake "per-layer work inside the per-node loop" (322, 494). Checked with Python 3: 494 list and dict versions against a brute force on 2,000 random cases; 461 four ways on 100,000 random pairs.
+
 ## 2026-12-13 — LC 128 longest consecutive, LC 124 max path sum, LC 322 coin change
 
 Added logs for **LC 128** (hash set + consume-on-visit, amortized O(n), consume vs canonical-start table), **LC 124** (return one arm / record the bend, `[1,2,null,3,4]` counterexample, `None` vs neutral `0` gain, every path counted at its top node) and **LC 322** (greedy counterexample, last-coin recurrence, memo vs table vs BFS, pull vs push, BFS `pop(q[0])` and missing level-snapshot bugs). README: three log rows, two protocol-table rows, 124 added to the post-order row, 322 to the 1D-DP row, two new pattern rows (hash-set count-once; unit-edge BFS), recurring-mistake updates (index vs value, greedy commit, neutral sentinel). Checked with Python 3: 128 on 20,000 random arrays, 124 against an all-pairs brute force on 5,000 random trees, 322 BFS against the dp table on 20,000 cases.
