@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-14 — LC 438 find all anagrams
+
+Added the **LC 438** log: seven mistakes in order (set drops counts, fixed slice end, fencepost, rebuilt set, `break` vs `continue`, `s[-1]` at `i = 0`, patch instead of a count table), slide trace, count-window skeleton as next step. README: log row, protocol-table row, new sliding-window pattern row, 438 added to the negative-index mistake. Checked with Python 3 against a `Counter` brute force on 20,000 cases; timed sorted vs count window.
+
 ## 2026-12-14 — LC 448 disappeared numbers
 
 Added the **LC 448** log: set version, unnecessary `largest` (the constraint fixes the bound), index-as-hash picture, in-place marking left as a hint. README: log row; 448 and index-as-hash added to the hash-set pattern row. Checked with Python 3 on 20,000 random arrays.
