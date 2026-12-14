@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-14 — LC 448 disappeared numbers
+
+Added the **LC 448** log: set version, unnecessary `largest` (the constraint fixes the bound), index-as-hash picture, in-place marking left as a hint. README: log row; 448 and index-as-hash added to the hash-set pattern row. Checked with Python 3 on 20,000 random arrays.
+
 ## 2026-12-14 — LC 494 target sum, LC 461 Hamming distance
 
 Added logs for **LC 494** (per-node buffer reset bug with the `[1]*5`, 3 counterexample, list O(2ⁿ) → `{sum: ways}` dict DP, base case `{0: 1}`, reusable counting-DP template, subset-sum reduction as next step) and **LC 461** (bit lists with a dead length check → XOR + `bit_count`, Brian Kernighan `n & (n-1)`, LC 477 as next step). README: two log rows, protocol-table row for 494, two new pattern rows (counting DP over states; bit manipulation), new recurring mistake "per-layer work inside the per-node loop" (322, 494). Checked with Python 3: 494 list and dict versions against a brute force on 2,000 random cases; 461 four ways on 100,000 random pairs.
