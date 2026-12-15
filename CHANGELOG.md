@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-15 — LC 437 path sum III
+
+Added the **LC 437** log: bottom-up list version O(n·h), then running sum + dict of counts O(n); six mistakes in order, with counterexamples for the missing undo (`[1,2,7]`, 5) and for `del` (`[1,0,5]`, 5). README: log row, protocol-table row, new prefix-sum-with-undo pattern row, new recurring mistake "exists vs how many" (438, 437). Checked with Python 3 against a brute force on 5,000 random trees.
+
 ## 2026-12-14 — LC 438 find all anagrams
 
 Added the **LC 438** log: seven mistakes in order (set drops counts, fixed slice end, fencepost, rebuilt set, `break` vs `continue`, `s[-1]` at `i = 0`, patch instead of a count table), slide trace, count-window skeleton as next step. README: log row, protocol-table row, new sliding-window pattern row, 438 added to the negative-index mistake. Checked with Python 3 against a `Counter` brute force on 20,000 cases; timed sorted vs count window.
