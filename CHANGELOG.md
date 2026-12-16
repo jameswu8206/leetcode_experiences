@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-16 — LC 2 add two numbers
+
+Added the **LC 2** log: three-loop version with a carry, five mistakes in order (building by stepping onto a missing node, returned cursor, leftover loop without carry, dropped last carry, carry check without the incoming carry), reading-vs-building table, one-loop version left as next step. README: log row, protocol-table row, new digit-addition pattern row, 2 added to two recurring mistakes (moving the returned handle; second source of truth). Checked with Python 3 against integer addition on 20,000 random pairs.
+
 ## 2026-12-15 — LC 437 path sum III
 
 Added the **LC 437** log: bottom-up list version O(n·h), then running sum + dict of counts O(n); six mistakes in order, with counterexamples for the missing undo (`[1,2,7]`, 5) and for `del` (`[1,0,5]`, 5). README: log row, protocol-table row, new prefix-sum-with-undo pattern row, new recurring mistake "exists vs how many" (438, 437). Checked with Python 3 against a brute force on 5,000 random trees.

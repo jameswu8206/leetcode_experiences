@@ -51,6 +51,7 @@ over the whole history.
 | [437](problems/LC%200437%20-%20Path%20Sum%20III.md) | Collect every path's sum in lists | Running sum + `{sum: count}` of the current root-to-node path | Path = difference of two running sums; leaving a node → undo its mark |
 | [438](problems/LC%200438%20-%20Find%20All%20Anagrams%20in%20a%20String.md) | Re-sort every window; patch "leaving == entering" | One count table for the window | Every slide = +entering, −leaving (my shortcut was the `+x −x` case) |
 | [494](problems/LC%200494%20-%20Target%20Sum.md) | List of every path's sum; buffer reset and swapped per node | `{sum: ways}` per layer, two buffers | Equal sums merge (add `v`, not 1); swap after the whole layer |
+| [2](problems/LC%200002%20-%20Add%20Two%20Numbers.md) | Main loop, then one leftover loop per list, then a final carry | `carry`, with a missing digit read as 0 | `total` splits into digit (`% 10`) and carry (`// 10`); leftovers and last carry move into the loop condition |
 
 After every solved problem, the entry answers three questions: **which model was
 wrong or overcomplicated, what reshape made it simple, and where else that
@@ -60,6 +61,7 @@ reshape applies.**
 
 | # | Problem | Difficulty | Pattern | Key lesson | Result | Next step |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2 | [Add Two Numbers](problems/LC%200002%20-%20Add%20Two%20Numbers.md) | Medium | Digit-by-digit addition with carry; linked list build (dummy + tail) | Digit and carry are two halves of **one** `total`: compute it once, then split. Building a list: **attach, then step**; return `dummy.next` | Solved with help: stepped onto a missing node, leftover loop without carry, then a carry check that left out the incoming carry (`[5,5]+[5,4]` → `[0,0]`); O(m+n) / O(m+n) | One-loop version; LC 67, 415, 21, 445 |
 | 124 | [Binary Tree Maximum Path Sum](problems/LC%200124%20-%20Binary%20Tree%20Maximum%20Path%20Sum.md) | Hard | Post-order tree DP; return one arm, record the bend | One value can't do two jobs: **return** `val + max(l, r)` (extendable), **record** `val + l + r` in a shared `best` (final). Clamp arms at 0; every path is counted at its unique top node | Solved with help: single return value (`[1,2,null,3,4]` → 10, correct 9), then a correct 4-branch `None` version; O(n) / O(h) | Clean `gain` form; LC 543, 687, 2246 |
 | 128 | [Longest Consecutive Sequence](problems/LC%200128%20-%20Longest%20Consecutive%20Sequence.md) | Medium | Hash set membership; count each run once | Sorting only gives "is `x+1` present?" → set. O(n) by **amortization**: walk each run once, from its start (`x-1 not in s`) or by deleting visited numbers | Solved: expand up/down + remove visited, O(n) amortized (slowness = constants / noise) | Canonical-start version; Union-Find; LC 298 |
 | 136 | [Single Number](problems/LC%200136%20-%20Single%20Number.md) | Easy | Pair cancellation; set toggle → XOR | "Exactly twice" → pairs **cancel**: add on first sight, remove on second, the leftover is the answer. XOR = the same toggle per bit in one `int`. A set has no index: `pop()` / `next(iter(s))` | Solved: dict count O(n) space, then set toggle (still O(n) worst case) | XOR version O(1); LC 268, 389, 137, 260 |
@@ -95,6 +97,7 @@ reshape applies.**
 | Pattern | Problems | Concept to read |
 | --- | --- | --- |
 | Linked list traversal / shared tail; in-place reversal (prev / cur / saved next) | 160, 206; next: 92, 24, 25, 234 | [Linked-list traversal](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#linked-list-traversal-and-reversal); [pointers and what `p->next` means](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Pointers%2C%20Arrays%2C%20Strings%2C%20and%20Lifetime.md#arrays-and-pointers) |
+| Digit-by-digit addition: carry as running state, missing digit = 0; output built with dummy + tail | 2 (three-loop version); next: one-loop 2, 67, 415, 43, 445 | none yet; reading-vs-building table in [LC 2](problems/LC%200002%20-%20Add%20Two%20Numbers.md#mental-model) |
 | Merge sort on a linked list: slow/fast split + cut, merge by relinking (dummy + tail) | 148 (list version only); next: 21, 876, 234, 143, 23 | none yet; list→node translation table in [LC 148](problems/LC%200148%20-%20Sort%20List.md#mental-model) |
 | Cycle detection: visited set of node identities; Floyd slow/fast (+ reset to head for the entry) | 141, 142 (set versions); next: Floyd for both, 287, 202 | none yet; entry argument and `L = kC − x` in [LC 142](problems/LC%200142%20-%20Linked%20List%20Cycle%20II.md#next-step) |
 | Hash map + recency order (ordered dict, or map → doubly-linked-list node): touch on every access, evict the front | 146; next: linked-list version, 460, 432 | none yet; `next(iter(d))` and touch rule in [LC 146](problems/LC%200146%20-%20LRU%20Cache.md#my-approach) |
@@ -159,7 +162,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   by meaning (`m` rows, `n` cols) and index `matrix[row][col]`. (221)
 - **Moving the handle you return:** walk with a separate cursor; `head`,
   `self.root` or `dummy` must stay put. (208: moved `self.root`; 148: advanced
-  `head` during write-back, returned `None`)
+  `head` during write-back, returned `None`; 2: returned the build cursor
+  instead of `dummy.next`)
 - **Two names, one object:** `cur = head` copies a reference; writing
   `cur.next` also changes `head.next`. Read/save any field before overwriting it
   through another name. (206: lost the rest of the list; 221: see below)
@@ -199,7 +203,9 @@ Collected across entries; add a line when a mistake shows up a second time.
   second copy of a quantity drifts (e.g. `+= 1` on an update that added
   nothing). Use `len(container)`. (146; 647: counted in shared
   `self.accumulated` **and** added the returned running total → double count.
-  A helper returns its result *or* mutates shared state, not both)
+  A helper returns its result *or* mutates shared state, not both;
+  2: the digit and the carry check each wrote out the sum, and only one included
+  the incoming carry. Name it `total` once)
 - **"Exists?" instead of "how many?":** `in`, a set, and `if ...: += 1` collapse
   duplicates. If the problem counts, store counts. (438: set dropped letter
   counts; 437: `in vals`, then a set of running sums)
