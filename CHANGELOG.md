@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-16 — LC 17 letter combinations
+
+Added the **LC 17** log: layer-by-layer Cartesian product, why the base is `[""]` and not `[]`. README: log row, protocol-table row, new generate-all-combinations pattern row, 17 added to the missing-empty-state mistake. Checked with Python 3 against `itertools.product` on all digit strings of length 1–4.
+
 ## 2026-12-16 — LC 11 container with most water
 
 Added the **LC 11** log: two pointers as elimination, why the shorter bar can be dropped, tie case. README: log row, protocol-table row, new converging-two-pointers pattern row. Checked with Python 3 against brute force on 20,000 random arrays.
