@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-16 — LC 11 container with most water
+
+Added the **LC 11** log: two pointers as elimination, why the shorter bar can be dropped, tie case. README: log row, protocol-table row, new converging-two-pointers pattern row. Checked with Python 3 against brute force on 20,000 random arrays.
+
 ## 2026-12-16 — LC 2 add two numbers
 
 Added the **LC 2** log: three-loop version with a carry, five mistakes in order (building by stepping onto a missing node, returned cursor, leftover loop without carry, dropped last carry, carry check without the incoming carry), reading-vs-building table, one-loop version left as next step. README: log row, protocol-table row, new digit-addition pattern row, 2 added to two recurring mistakes (moving the returned handle; second source of truth). Checked with Python 3 against integer addition on 20,000 random pairs.
