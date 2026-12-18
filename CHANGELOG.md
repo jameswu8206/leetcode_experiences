@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-18 — LC 39 combination sum
+
+Added the **LC 39** log: backtracking with a start index, `i` vs `i+1` vs used-set table, the bare `self.res.append` mistake, and the copy rule (`path + [c]` vs append/pop + `path[:]`) as the next step. README: log row, protocol-table row, 39 added to the generate-all-combinations pattern row. Checked with Python 3 against a `combinations_with_replacement` brute force on 3,000 random cases.
+
 ## 2026-12-16 — LC 17 letter combinations
 
 Added the **LC 17** log: layer-by-layer Cartesian product, why the base is `[""]` and not `[]`. README: log row, protocol-table row, new generate-all-combinations pattern row, 17 added to the missing-empty-state mistake. Checked with Python 3 against `itertools.product` on all digit strings of length 1–4.
