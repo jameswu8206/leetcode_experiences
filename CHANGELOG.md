@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-18 — LC 34 first and last position
+
+Added the **LC 34** log: boundary binary search (first T of `>=` / `>`), six mistakes in order, fence picture with the `len` slot, re-solve schedule (+1 d, +3 d, +1 wk). README: log row, protocol-table row, new boundary-binary-search pattern row, 34 added to the negative-index and fencepost mistakes. Checked with Python 3 against a linear scan and `bisect_left` on 50,000 random sorted arrays.
+
 ## 2026-12-18 — LC 543 diameter of binary tree
 
 Added the **LC 543** log: arm/bend post-order DP, four mistakes in order (depth passed down, infinite `while`, leaf base case, never recorded), down-vs-up table. README: log row, protocol-table row, 543 added to the post-order pattern row and the base-case mistake, new recurring mistake "passing down what should come up". Checked with Python 3 against an all-pairs BFS brute force on 3,000 random trees.
