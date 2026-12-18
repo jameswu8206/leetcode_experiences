@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-18 — LC 543 diameter of binary tree
+
+Added the **LC 543** log: arm/bend post-order DP, four mistakes in order (depth passed down, infinite `while`, leaf base case, never recorded), down-vs-up table. README: log row, protocol-table row, 543 added to the post-order pattern row and the base-case mistake, new recurring mistake "passing down what should come up". Checked with Python 3 against an all-pairs BFS brute force on 3,000 random trees.
+
 ## 2026-12-18 — LC 39 combination sum
 
 Added the **LC 39** log: backtracking with a start index, `i` vs `i+1` vs used-set table, the bare `self.res.append` mistake, and the copy rule (`path + [c]` vs append/pop + `path[:]`) as the next step. README: log row, protocol-table row, 39 added to the generate-all-combinations pattern row. Checked with Python 3 against a `combinations_with_replacement` brute force on 3,000 random cases.
