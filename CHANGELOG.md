@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-19 — LC 32 longest valid parentheses, LC 33 search in rotated sorted array
+
+Added the **LC 33** log: rotation fence (first T of `nums[i] <= nums[-1]`) then a lower-bound search on one run, nine mistakes in order (`<` vs `<=`, `len-k` slices, flipped run, slice copy, insertion point past the end), duplicate case as the limit. Added the **LC 32** log: stack of unmatched indices with sentinel `-1`, measure from the nearest wall, six mistakes in order (partner distance, `best_idx` glue patch, check before pop). README: two log rows, two protocol-table rows, 33 added to the boundary-binary-search pattern, new stack-of-unmatched-indices pattern row, 32/33 added to the fencepost and TLE/copy mistakes. Checked with Python 3: 33 against `list.index` on 50,000 random rotated arrays; 32 against an all-substrings brute force on 20,000 random strings.
+
 ## 2026-12-18 — LC 34 first and last position
 
 Added the **LC 34** log: boundary binary search (first T of `>=` / `>`), six mistakes in order, fence picture with the `len` slot, re-solve schedule (+1 d, +3 d, +1 wk). README: log row, protocol-table row, new boundary-binary-search pattern row, 34 added to the negative-index and fencepost mistakes. Checked with Python 3 against a linear scan and `bisect_left` on 50,000 random sorted arrays.
