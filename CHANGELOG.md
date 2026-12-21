@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-21 — LC 31 next permutation
+
+Added the **LC 31** log: pivot + descending suffix, eight mistakes in order (last-element comparison, alias, sorting a copy, `>` vs `>=`), in-place reversal left as next step. README: log row, protocol-table row, new next-permutation pattern row, 31 added to the aliasing mistake, new recurring mistake "changing a copy or a local name". Checked with Python 3 against an all-permutations brute force on 20,000 random arrays.
+
 ## 2026-12-19 — LC 32 longest valid parentheses, LC 33 search in rotated sorted array
 
 Added the **LC 33** log: rotation fence (first T of `nums[i] <= nums[-1]`) then a lower-bound search on one run, nine mistakes in order (`<` vs `<=`, `len-k` slices, flipped run, slice copy, insertion point past the end), duplicate case as the limit. Added the **LC 32** log: stack of unmatched indices with sentinel `-1`, measure from the nearest wall, six mistakes in order (partner distance, `best_idx` glue patch, check before pop). README: two log rows, two protocol-table rows, 33 added to the boundary-binary-search pattern, new stack-of-unmatched-indices pattern row, 32/33 added to the fencepost and TLE/copy mistakes. Checked with Python 3: 33 against `list.index` on 50,000 random rotated arrays; 32 against an all-substrings brute force on 20,000 random strings.
