@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-21 — LC 538 convert BST to greater tree
+
+Added the **LC 538** log: solved first try with a dict of sums and two walks (O(n²)); O(n) version left as a hint. README: log row, protocol-table row, new BST-order pattern row. Checked with Python 3 against a brute force on 5,000 random BSTs.
+
 ## 2026-12-21 — LC 31 next permutation
 
 Added the **LC 31** log: pivot + descending suffix, eight mistakes in order (last-element comparison, alias, sorting a copy, `>` vs `>=`), in-place reversal left as next step. README: log row, protocol-table row, new next-permutation pattern row, 31 added to the aliasing mistake, new recurring mistake "changing a copy or a local name". Checked with Python 3 against an all-permutations brute force on 20,000 random arrays.
