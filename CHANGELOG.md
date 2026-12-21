@@ -2,7 +2,7 @@
 
 ## 2026-12-21 — LC 538 convert BST to greater tree
 
-Added the **LC 538** log: solved first try with a dict of sums and two walks (O(n²)); O(n) version left as a hint. README: log row, protocol-table row, new BST-order pattern row. Checked with Python 3 against a brute force on 5,000 random BSTs.
+Added the **LC 538** log: solved first try with a dict of sums and two walks (O(n²)); then the O(n) reverse in-order version, with the root-first add/subtract attempt recorded. README: log row, protocol-table row, new BST-order pattern row. Checked with Python 3 against a brute force on 5,000 random BSTs.
 
 ## 2026-12-21 — LC 31 next permutation
 
