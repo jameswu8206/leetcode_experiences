@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-23 — LC 21 merge two sorted lists
+
+Added the **LC 21** log: one-shot solution right after LC 23, why the tie branch must advance `list1` before linking `list2`, two-branch `<=` form as next step. README: log row, 21 added to the merge-sort pattern row. Checked with Python 3 against `sorted()` on 20,000 random pairs.
+
 ## 2026-12-23 — LC 560 subarray sum equals k
 
 Added the **LC 560** log: front/remaining picture, odometer analogy, full trace, four mistakes in order (subset recursion, infinite recursion, reset counter, logging `cur - k` instead of `cur`), subarray vs subsequence vs subset table. README: log row, protocol-table row, 560 added to the prefix-sum pattern row. Checked with Python 3 against an all-subarrays brute force on 20,000 random arrays.
