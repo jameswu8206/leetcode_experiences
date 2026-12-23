@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-23 — LC 560 subarray sum equals k
+
+Added the **LC 560** log: front/remaining picture, odometer analogy, full trace, four mistakes in order (subset recursion, infinite recursion, reset counter, logging `cur - k` instead of `cur`), subarray vs subsequence vs subset table. README: log row, protocol-table row, 560 added to the prefix-sum pattern row. Checked with Python 3 against an all-subarrays brute force on 20,000 random arrays.
+
 ## 2026-12-23 — LC 23 merge k sorted lists
 
 Added the **LC 23** log: scan of all heads O(N·k), then balanced pairwise merge O(N log k); eight mistakes in order (value instead of link, `None` slots, `lists[i][0]`, tie branch linked twice, `return lists`); heap version left as next step. README: log row, protocol-table row, new k-way-merge pattern row, 23 added to the merge-sort pattern, new recurring mistake "link, then advance" (2, 23), 23 added to the array-thinking and return-type mistakes. Checked with Python 3 against `sorted()` on 20,000 random inputs.
