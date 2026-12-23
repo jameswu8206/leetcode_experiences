@@ -61,6 +61,7 @@ over the whole history.
 | [32](problems/LC%200032%20-%20Longest%20Valid%20Parentheses.md) | Find each partner, measure the pair, glue blocks with `best_idx` | Stack of blockers only (`-1` + unmatched indices) | Pair → pop (stops blocking, glues neighbours); empty after pop → this `)` is the new wall; length `i - top` |
 | [31](problems/LC%200031%20-%20Next%20Permutation.md) | Look for one swap against the last element, fewest swaps | Pivot + descending (maxed-out) suffix | Rightmost that can grow → smallest growth → smallest rest; no pivot (`i = -1`) → the whole array is the suffix |
 | [538](problems/LC%200538%20-%20Convert%20BST%20to%20Greater%20Tree.md) | Compare every node with every value seen | `total`, visiting right → node → left | Visiting order makes "all larger values" already summed |
+| [23](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md) | Fill a node with the smallest value; expect used-up lists to vanish | Output tail + one current head per list; k lists = balanced rounds of merge-2 | Used-up list = `None`, skipped; leftover → one link; tie → either side (`<=`) |
 
 After every solved problem, the entry answers three questions: **which model was
 wrong or overcomplicated, what reshape made it simple, and where else that
@@ -73,6 +74,7 @@ reshape applies.**
 | 2 | [Add Two Numbers](problems/LC%200002%20-%20Add%20Two%20Numbers.md) | Medium | Digit-by-digit addition with carry; linked list build (dummy + tail) | Digit and carry are two halves of **one** `total`: compute it once, then split. Building a list: **attach, then step**; return `dummy.next` | Solved with help: stepped onto a missing node, leftover loop without carry, then a carry check that left out the incoming carry (`[5,5]+[5,4]` → `[0,0]`); O(m+n) / O(m+n) | One-loop version; LC 67, 415, 21, 445 |
 | 11 | [Container With Most Water](problems/LC%200011%20-%20Container%20With%20Most%20Water.md) | Medium | Two pointers from both ends (elimination) | Keeping the **shorter** bar caps the height while the width shrinks, so its best remaining pair is the current one: drop it. Each move deletes a group of pairs, O(n²) → O(n) | Solved with help: recipe from a short video, then the why (first version did not say which bar stays); O(n) / O(1) | LC 167 without looking; 15, 42 |
 | 17 | [Letter Combinations of a Phone Number](problems/LC%200017%20-%20Letter%20Combinations%20of%20a%20Phone%20Number.md) | Medium | Cartesian product, layer by layer | Fold in one digit at a time: new layer = every partial × every letter. Start from `[""]`, not `[]`: layer sizes multiply, so the base must be 1 | Solved with help: stuck combining all lists at once, then `ls = []` returned `[]`; O(n·4ⁿ) | Backtracking version; LC 78, 46, 22 |
+| 23 | [Merge k Sorted Lists](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md) | Hard | K-way merge; balanced pairwise merge (dummy + tail) | "Merge k" = "merge 2" + a good order. **Link, then advance**, every time; `lists[i]` is already a head; a used-up list is `None` but keeps its slot | Solved with help: `node.val =` instead of linking, `lists[i][0]`, advance without link, tie branch linked twice (`[1]+[1]` → `[1]`), `return lists`; scan O(N·k), then pairs O(N log k) (3.96 s → 0.008 s at k = 10⁴) | `mergeTwo` from blank (LC 21); heap version; 148 in node form |
 | 31 | [Next Permutation](problems/LC%200031%20-%20Next%20Permutation.md) | Medium | Next permutation (pivot + suffix) | Minimize the **increase**, not the swaps. Descending suffix = maxed out: pivot = first `nums[i] < nums[i+1]` from the right, swap with the first strictly larger value from the right, then make the suffix ascending | Solved with help: compared with the last element, alias and rebinding, `nums[k:].sort()` on a copy, `>` instead of `>=` (`[1,5,1]` → `[1,1,5]`); O(n log n) / O(n) | Reverse the suffix in place: O(n) / O(1); LC 556, 1053 |
 | 32 | [Longest Valid Parentheses](problems/LC%200032%20-%20Longest%20Valid%20Parentheses.md) | Hard | Stack of unmatched indices (top = nearest wall) | Measure from the **nearest wall**, not the partner: pairs are popped so they stop blocking, glued blocks come for free, `i - top` needs no +1. Sentinel `-1`; pop **then** check empty | Solved with help: partner distance (misses glue), no sentinel, length from the popped `(`, `best_idx` glue patch (`"(())(()()()"` → 4), check-before-pop crash; O(n) / O(n) | DP and two-counter O(1) versions; LC 20, 84, 1249 |
 | 33 | [Search in Rotated Sorted Array](problems/LC%200033%20-%20Search%20in%20Rotated%20Sorted%20Array.md) | Medium | Binary search for a boundary | Rotation still has a fence: first T of `nums[i] <= nums[-1]` = index of the min `k`; then a normal search on `[0,k)` or `[k,n)`, picked by the same comparison | Solved with help: `mid` outside the loop, `for` loop, `ok[]` array, `<` (all F when the min is last), `len-k` slices, flipped run, slice copy + offset, `nums[lo]` past the end; O(log n) | One-pass "sorted half" version; index mapping `nums[i+k-n]`; LC 153, 81, 154 |
@@ -116,7 +118,8 @@ reshape applies.**
 | --- | --- | --- |
 | Linked list traversal / shared tail; in-place reversal (prev / cur / saved next) | 160, 206; next: 92, 24, 25, 234 | [Linked-list traversal](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#linked-list-traversal-and-reversal); [pointers and what `p->next` means](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Pointers%2C%20Arrays%2C%20Strings%2C%20and%20Lifetime.md#arrays-and-pointers) |
 | Digit-by-digit addition: carry as running state, missing digit = 0; output built with dummy + tail | 2 (three-loop version); next: one-loop 2, 67, 415, 43, 445 | none yet; reading-vs-building table in [LC 2](problems/LC%200002%20-%20Add%20Two%20Numbers.md#mental-model) |
-| Merge sort on a linked list: slow/fast split + cut, merge by relinking (dummy + tail) | 148 (list version only); next: 21, 876, 234, 143, 23 | none yet; list→node translation table in [LC 148](problems/LC%200148%20-%20Sort%20List.md#mental-model) |
+| Merge sort on a linked list: slow/fast split + cut, merge by relinking (dummy + tail) | 148 (list version only), 23 (`mergeTwo` in node form); next: 21, 876, 148 in node form, 234, 143 | none yet; list→node translation table in [LC 148](problems/LC%200148%20-%20Sort%20List.md#mental-model) |
+| K-way merge: smallest of k current heads; balanced pairwise merge, or a min-heap with one entry per source | 23 (scan, pairwise); next: 23 with a heap, 378, 373 | none yet; pointer table in [LC 23](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md#mental-model) |
 | Cycle detection: visited set of node identities; Floyd slow/fast (+ reset to head for the entry) | 141, 142 (set versions); next: Floyd for both, 287, 202 | none yet; entry argument and `L = kC − x` in [LC 142](problems/LC%200142%20-%20Linked%20List%20Cycle%20II.md#next-step) |
 | Hash map + recency order (ordered dict, or map → doubly-linked-list node): touch on every access, evict the front | 146; next: linked-list version, 460, 432 | none yet; `next(iter(d))` and touch rule in [LC 146](problems/LC%200146%20-%20LRU%20Cache.md#my-approach) |
 | Tree recursion / backtracking to a target | 236 | [Recursion and the call stack](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#recursion-and-euclidean-gcd); depth-first call tree in [merge sort](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#merge-sort-recursive-windows-and-the-three-pointer-merge) |
@@ -171,7 +174,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   index (`root[0]`, `for i in root` fail). Move by following `.next` /
   `.left` / `.right`; for a whole tree, recurse. (160: walk, no `p+1`; 236;
   206: reordering a Python list of nodes does not change their `.next`;
-  148: `len`/slicing on a `ListNode`, and two helpers on different types)
+  148: `len`/slicing on a `ListNode`, and two helpers on different types;
+  23: `lists[i][0]`, but `lists[i]` is already the head)
 - **One call sees one level; recursion sees all:** if a helper only checks
   `node.left`/`node.right`, it must call itself on them. Each call appends only
   its own node. (236, **twice**: `find_path`, then `node.left is p` in method 2)
@@ -194,6 +198,10 @@ Collected across entries; add a line when a mistake shows up a second time.
   `self.root` or `dummy` must stay put. (208: moved `self.root`; 148: advanced
   `head` during write-back, returned `None`; 2: returned the build cursor
   instead of `dummy.next`)
+- **Link, then advance:** when building a list, `node.next = x` and `node = node.next`
+  are one move. Advancing without linking lands on `None`; linking twice without
+  advancing drops a node. (2: stepped onto a missing node; 23, **twice**: no link at
+  all, then the tie branch)
 - **Two names, one object:** `cur = head` copies a reference; writing
   `cur.next` also changes `head.next`. Read/save any field before overwriting it
   through another name. (206: lost the rest of the list; 221: see below;
@@ -234,7 +242,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   first word found; 322: largest coin first, `[1,3,4]`, 6 → 3 instead of 2)
 - **Return type:** return what the signature asks for (a node, an index, a list),
   not a printed value or a Python list of nodes. (160, 206; 141: returned the
-  node where a `bool` was asked — reread the signature when reusing a loop)
+  node where a `bool` was asked — reread the signature when reusing a loop;
+  23: returned `lists` instead of `lists[0]`)
 - **LeetCode "Python" is 2.7:** the `class X(object)` template means Python 2.
   Dicts are unordered there and `d.keys()` is a list scan. Pick **Python3**.
   (169: `in lib.keys()`; 146: correct LRU logic failed because dict order is by

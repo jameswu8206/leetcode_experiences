@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-23 — LC 23 merge k sorted lists
+
+Added the **LC 23** log: scan of all heads O(N·k), then balanced pairwise merge O(N log k); eight mistakes in order (value instead of link, `None` slots, `lists[i][0]`, tie branch linked twice, `return lists`); heap version left as next step. README: log row, protocol-table row, new k-way-merge pattern row, 23 added to the merge-sort pattern, new recurring mistake "link, then advance" (2, 23), 23 added to the array-thinking and return-type mistakes. Checked with Python 3 against `sorted()` on 20,000 random inputs.
+
 ## 2026-12-21 — LC 538 convert BST to greater tree
 
 Added the **LC 538** log: solved first try with a dict of sums and two walks (O(n²)); then the O(n) reverse in-order version, with the root-first add/subtract attempt recorded. README: log row, protocol-table row, new BST-order pattern row. Checked with Python 3 against a brute force on 5,000 random BSTs.
