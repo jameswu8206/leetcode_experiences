@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-23 — LC 20 valid parentheses
+
+Added the **LC 20** log: index stack carried over from LC 32, four mistakes in order (`i` vs `s[i]`, wrong opener, pop on empty, leftovers), `pair` dict as the same idea with less repetition. README: log row, 20 added to the unmatched-stack pattern row and the index-vs-value mistake. Checked with Python 3 against a brute force on all bracket strings of length 1–7.
+
 ## 2026-12-23 — LC 21 merge two sorted lists
 
 Added the **LC 21** log: one-shot solution right after LC 23, why the tie branch must advance `list1` before linking `list2`, two-branch `<=` form as next step. README: log row, 21 added to the merge-sort pattern row. Checked with Python 3 against `sorted()` on 20,000 random pairs.
