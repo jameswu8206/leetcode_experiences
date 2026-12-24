@@ -63,6 +63,7 @@ over the whole history.
 | [538](problems/LC%200538%20-%20Convert%20BST%20to%20Greater%20Tree.md) | Compare every node with every value seen | `total`, visiting right → node → left | Visiting order makes "all larger values" already summed |
 | [23](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md) | Fill a node with the smallest value; expect used-up lists to vanish | Output tail + one current head per list; k lists = balanced rounds of merge-2 | Used-up list = `None`, skipped; leftover → one link; tie → either side (`<=`) |
 | [560](problems/LC%200560%20-%20Subarray%20Sum%20Equals%20K.md) | Pick elements recursively (subsets with gaps) | `cur` + `{running sum: times seen}` | Contiguous block = `cur` − front; one lookup covers every start; block from index 0 → empty front `{0: 1}` |
+| [19](problems/LC%200019%20-%20Remove%20Nth%20Node%20From%20End%20of%20List.md) | Find the node by value; rebuild the list behind a dummy | Position of `prev`, walked from a dummy attached to `head` | Deleting the head = 0 steps from `dummy` |
 
 After every solved problem, the entry answers three questions: **which model was
 wrong or overcomplicated, what reshape made it simple, and where else that
@@ -75,6 +76,7 @@ reshape applies.**
 | 2 | [Add Two Numbers](problems/LC%200002%20-%20Add%20Two%20Numbers.md) | Medium | Digit-by-digit addition with carry; linked list build (dummy + tail) | Digit and carry are two halves of **one** `total`: compute it once, then split. Building a list: **attach, then step**; return `dummy.next` | Solved with help: stepped onto a missing node, leftover loop without carry, then a carry check that left out the incoming carry (`[5,5]+[5,4]` → `[0,0]`); O(m+n) / O(m+n) | One-loop version; LC 67, 415, 21, 445 |
 | 11 | [Container With Most Water](problems/LC%200011%20-%20Container%20With%20Most%20Water.md) | Medium | Two pointers from both ends (elimination) | Keeping the **shorter** bar caps the height while the width shrinks, so its best remaining pair is the current one: drop it. Each move deletes a group of pairs, O(n²) → O(n) | Solved with help: recipe from a short video, then the why (first version did not say which bar stays); O(n) / O(1) | LC 167 without looking; 15, 42 |
 | 17 | [Letter Combinations of a Phone Number](problems/LC%200017%20-%20Letter%20Combinations%20of%20a%20Phone%20Number.md) | Medium | Cartesian product, layer by layer | Fold in one digit at a time: new layer = every partial × every letter. Start from `[""]`, not `[]`: layer sizes multiply, so the base must be 1 | Solved with help: stuck combining all lists at once, then `ls = []` returned `[]`; O(n·4ⁿ) | Backtracking version; LC 78, 46, 22 |
+| 19 | [Remove Nth Node From End of List](problems/LC%200019%20-%20Remove%20Nth%20Node%20From%20End%20of%20List.md) | Medium | Linked list edit in place (dummy before head, stop on `prev`) | Stand on the node **before** the target. Steps = target − start: `L-n-1` from `head`, `L-n` from `dummy`. `ListNode(0, head)` attaches; it does not start a copy | Solved with help: matched by value (duplicates), head never deletable, off by one twice (start moved, count kept), unattached dummy → `None`; O(L) / O(L) | One-pass fixed-gap `fast`/`slow`; LC 876, 203, 24 |
 | 20 | [Valid Parentheses](problems/LC%200020%20-%20Valid%20Parentheses.md) | Easy | Stack of open brackets | Top = the only bracket the next closer may match. Test three failures: wrong match, nothing to match, leftovers | Solved with help: `i == "["` (index vs char), `}` matched with `}`, pop on empty, leftovers ignored; O(n) / O(n) | `pair` dict version from blank; LC 1249 |
 | 21 | [Merge Two Sorted Lists](problems/LC%200021%20-%20Merge%20Two%20Sorted%20Lists.md) | Easy | Merge two sorted sources (dummy + tail) | Compare heads, **link, then advance**, attach the rest with one link. In a tie, move `list1` on before linking `list2`, or its rest is lost | Solved in one shot, right after LC 23; O(m+n) / O(1) | Two-branch form with `<=` after a gap; LC 876, 148 in node form |
 | 23 | [Merge k Sorted Lists](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md) | Hard | K-way merge; balanced pairwise merge (dummy + tail) | "Merge k" = "merge 2" + a good order. **Link, then advance**, every time; `lists[i]` is already a head; a used-up list is `None` but keeps its slot | Solved with help: `node.val =` instead of linking, `lists[i][0]`, advance without link, tie branch linked twice (`[1]+[1]` → `[1]`), `return lists`; scan O(N·k), then pairs O(N log k) (3.96 s → 0.008 s at k = 10⁴) | `mergeTwo` from blank (LC 21); heap version; 148 in node form |
@@ -121,6 +123,7 @@ reshape applies.**
 | Pattern | Problems | Concept to read |
 | --- | --- | --- |
 | Linked list traversal / shared tail; in-place reversal (prev / cur / saved next) | 160, 206; next: 92, 24, 25, 234 | [Linked-list traversal](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Algorithm%20Patterns%20and%20Data%20Structures.md#linked-list-traversal-and-reversal); [pointers and what `p->next` means](https://github.com/jameswu8206/Brain-wiki-james/blob/main/Concepts/Scientific%20Computing%20and%20Software/C%20Pointers%2C%20Arrays%2C%20Strings%2C%20and%20Lifetime.md#arrays-and-pointers) |
+| Linked list edit in place: dummy attached before `head`, stop on `prev`, rewire once | 19 (count, then walk); next: 19 in one pass, 203, 24, 82, 92 | none yet; edit-vs-build dummy table in [LC 19](problems/LC%200019%20-%20Remove%20Nth%20Node%20From%20End%20of%20List.md#mental-model) |
 | Digit-by-digit addition: carry as running state, missing digit = 0; output built with dummy + tail | 2 (three-loop version); next: one-loop 2, 67, 415, 43, 445 | none yet; reading-vs-building table in [LC 2](problems/LC%200002%20-%20Add%20Two%20Numbers.md#mental-model) |
 | Merge sort on a linked list: slow/fast split + cut, merge by relinking (dummy + tail) | 148 (list version only), 23 and 21 (merge in node form); next: 876, 148 in node form, 234, 143 | none yet; list→node translation table in [LC 148](problems/LC%200148%20-%20Sort%20List.md#mental-model) |
 | K-way merge: smallest of k current heads; balanced pairwise merge, or a min-heap with one entry per source | 23 (scan, pairwise); next: 23 with a heap, 378, 373 | none yet; pointer table in [LC 23](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md#mental-model) |
@@ -162,7 +165,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   reverse: `x is not 0` on numbers, where `!=` is correct;
   200: `int(x) != '1'` compares int with str and is always `True`, silently.
   Keep one type per container; 142: stored `node.val` in "seen", so repeated
-  values looked like a cycle — store the nodes)
+  values looked like a cycle — store the nodes;
+  19: deleted every node whose `val` matched, so duplicates went too)
 - **Loop stops one early:** `while node.next is not None` skips the last node;
   use `while node is not None` when every node must be visited. (160)
 - **Python negative index:** `arr[-1]` is the last element, not an error. Check
@@ -240,7 +244,9 @@ Collected across entries; add a line when a mistake shows up a second time.
   17: `ls = []` has nothing to extend, so every layer stays empty; `[""]` is the
   one empty combination; 34: binary search with `hi = len` so "no T" has its own slot;
   33: `nums[i] < nums[-1]` was F at the pivot itself, so "min is last" had no T →
-  `<=` makes a T certain; 32: no `-1` sentinel → first `)` popped an empty stack.
+  `<=` makes a T certain; 32: no `-1` sentinel → first `)` popped an empty stack;
+  19: `L-n` steps from `head` overshot `prev`, then `L-n-1` from `dummy` fell one
+  short: steps = target − start, so recount when the start moves.
   Habit: plug the fixed element / first step into the rule before coding)
 - **Committing to one choice (greedy) when a later step may need another:**
   keep every reachable state instead. (198: odd/even parity; 139: jump to the
