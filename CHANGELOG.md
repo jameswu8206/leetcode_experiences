@@ -2,7 +2,7 @@
 
 ## 2026-12-24 — LC 19 remove nth node from end of list
 
-Added the **LC 19** log: count, then walk from a dummy to `prev`; six mistakes in order (match by value, tail crash, head never deletable, two off-by-ones, unattached dummy), edit-vs-build dummy table, one-pass version left as next step. README: log row, protocol-table row, new edit-in-place pattern row, 19 added to the identity-vs-value and fencepost mistakes. Checked with Python 3 against list deletion on all 6,015 small cases.
+Added the **LC 19** log: count, then walk from a dummy to `prev`; six mistakes in order (match by value, tail crash, head never deletable, two off-by-ones, unattached dummy), edit-vs-build dummy table, final version counts without a list (O(1) space), one-pass version left as next step. README: log row, protocol-table row, new edit-in-place pattern row, 19 added to the identity-vs-value and fencepost mistakes. Checked with Python 3 against list deletion on all 6,015 small cases.
 
 ## 2026-12-23 — LC 20 valid parentheses
 

@@ -21,28 +21,30 @@ index `L-n-1`. The head has no `prev`, so `dummy = ListNode(0, head)` supplies o
 
 ## My approach
 
-Final version: count the nodes, walk from `dummy` to `prev`, rewire once. O(L) time,
-O(L) space (the list `ls` is only used for its length; a counter makes it O(1)).
+Final version: count the nodes, walk from `dummy` to `prev`, rewire once. Two passes,
+O(L) time, O(1) space. (The first correct version stored all values in a list just to
+get the length, O(L) space.)
 
 ~~~python
 node = head
-ls = []
+count = 0
 while node:
-    ls.append(node.val)
+    count += 1
     node = node.next
 dummy = ListNode(0, head)
 node = dummy
 i = 0
-while i <= len(ls) - n:
-    if i == len(ls) - n:
+while i <= count - n:
+    if i == count - n:             # node is prev
         node.next = node.next.next
     else:
-        new = ListNode(node.val)   # dead code, left over from mistake 5
-        new = new.next             # dead code
         node = node.next
     i += 1
 return dummy.next
 ~~~
+
+Return `dummy.next`, not `head`: `head` still points to the old first node even when that
+node was deleted (`[1,2]`, 2). The value stored in `dummy` never matters.
 
 ## Mistakes, in order
 
@@ -79,13 +81,14 @@ Two uses of a dummy:
 
 ## Next step
 
-One pass, O(1) space: `fast` and `slow` both start on `dummy`. How far apart must they
+One pass (not done yet): `fast` and `slow` both start on `dummy`. How far apart must they
 be so that `slow` is on `prev` when `fast` is on the last node? Then LC 876 and 203.
 
 ## Evidence
 
-Claude project chat "leetcoding", 2026-12-24. Five pasted versions; the causes of 1–6
+Claude project chat "leetcoding", 2026-12-24. Six pasted versions; the causes of 1–6
 were pointed out with traces, and the fixes came from hints, a skeleton with blanks, and
-for 6 the exact count. The final version was checked with Python 3 against deleting
+for 6 the exact count. The last version replaced the
+list with a counter. Both correct versions were checked with Python 3 against deleting
 index `L-n` from a Python list: all 6,015 cases with length 1–6, values 0–2 and every
 valid `n`. No LeetCode verdict was reported in the chat.
