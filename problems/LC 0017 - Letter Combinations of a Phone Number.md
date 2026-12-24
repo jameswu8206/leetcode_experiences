@@ -1,7 +1,7 @@
 ---
 type: experience
 status: historical
-updated: 2026-12-16
+updated: 2026-12-24
 problem: 17
 difficulty: Medium
 pattern: Cartesian product, layer by layer; base = one empty string
@@ -65,6 +65,29 @@ Layer sizes multiply, so the base must be **1**, the identity of multiplication.
 - **Transfers to:** 78 (Subsets: start `[[]]`, each item is taken or skipped),
   22 (Generate Parentheses), 46 (Permutations).
 
+## Review, 2026-12-24: solved with no hints
+
+Same layer idea, with a different base: seed `ls` with the first digit's letters, then
+fold in `digits[1:]`.
+
+~~~python
+ls = []
+for i in phone[digits[0]]:
+    ls.append(i)
+for i in digits[1:]:
+    tmp = []
+    for j in ls:
+        for k in phone[i]:
+            tmp.append(j + k)
+    ls = tmp
+return ls
+~~~
+
+- None of the three December 16 mistakes came back.
+- Seeding by hand is step 1 of the `[""]` version unrolled: `"" + letter`. `[""]` needs
+  no separate first loop and no `digits[0]`, which raises `IndexError` on `""`.
+- Partials outside, letters inside gives dictionary order (`ad, ae, af, bd, ...`).
+
 ## Next step
 
 Backtracking version: one partial string, recurse on digit index `i`, record it
@@ -78,3 +101,6 @@ version worked. The layer skeleton and a hint about `[""]` came from review.
 Python 3: it matched `itertools.product` for all 4,680 digit strings of length
 1–4, and starting from `[]` returned `[]` for all of them. For `digits = ""` it returns `[""]`;
 add `if not digits: return []` if empty input is allowed.
+
+Review, same project chat, 2026-12-24: one pasted version, no hints. Python 3: it matched
+`itertools.product`, order included, on the same 4,680 digit strings.
