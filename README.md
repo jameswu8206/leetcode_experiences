@@ -64,6 +64,7 @@ over the whole history.
 | [23](problems/LC%200023%20-%20Merge%20k%20Sorted%20Lists.md) | Fill a node with the smallest value; expect used-up lists to vanish | Output tail + one current head per list; k lists = balanced rounds of merge-2 | Used-up list = `None`, skipped; leftover → one link; tie → either side (`<=`) |
 | [560](problems/LC%200560%20-%20Subarray%20Sum%20Equals%20K.md) | Pick elements recursively (subsets with gaps) | `cur` + `{running sum: times seen}` | Contiguous block = `cur` − front; one lookup covers every start; block from index 0 → empty front `{0: 1}` |
 | [19](problems/LC%200019%20-%20Remove%20Nth%20Node%20From%20End%20of%20List.md) | Find the node by value; rebuild the list behind a dummy | Position of `prev`, walked from a dummy attached to `head` | Deleting the head = 0 steps from `dummy` |
+| [15](problems/LC%200015%20-%203Sum.md) | Try every value, then check whether the triplet is already there | Sorted row, fixed `a`, live range `[i, j]` to its right | Equal to the previous value → skip; a new `b` forces a new `c` |
 
 After every solved problem, the entry answers three questions: **which model was
 wrong or overcomplicated, what reshape made it simple, and where else that
@@ -75,6 +76,7 @@ reshape applies.**
 | --- | --- | --- | --- | --- | --- | --- |
 | 2 | [Add Two Numbers](problems/LC%200002%20-%20Add%20Two%20Numbers.md) | Medium | Digit-by-digit addition with carry; linked list build (dummy + tail) | Digit and carry are two halves of **one** `total`: compute it once, then split. Building a list: **attach, then step**; return `dummy.next` | Solved with help: stepped onto a missing node, leftover loop without carry, then a carry check that left out the incoming carry (`[5,5]+[5,4]` → `[0,0]`); O(m+n) / O(m+n) | One-loop version; LC 67, 415, 21, 445 |
 | 11 | [Container With Most Water](problems/LC%200011%20-%20Container%20With%20Most%20Water.md) | Medium | Two pointers from both ends (elimination) | Keeping the **shorter** bar caps the height while the width shrinks, so its best remaining pair is the current one: drop it. Each move deletes a group of pairs, O(n²) → O(n) | Solved with help: recipe from a short video, then the why (first version did not say which bar stays); O(n) / O(1) | LC 167 without looking; 15, 42 |
+| 15 | [3Sum](problems/LC%200015%20-%203Sum.md) | Medium | Sort + fix one + converging two pointers; skip equal neighbours | Fix `a`, then 2Sum for `-a` to its right. One order `a <= b <= c`, so duplicates are **skipped, not checked**: outer `if` (same `a`), inner `while` (same `b`) | Solved with help: `remove` returns `None`, `[[a]]*k` aliasing, no `i > 0` (`[0,0,0]` → `[]`), `if` instead of `while`, pointer moved before comparing; O(n²) / O(n) | Rewrite without the slice; LC 167, 16, 18 |
 | 17 | [Letter Combinations of a Phone Number](problems/LC%200017%20-%20Letter%20Combinations%20of%20a%20Phone%20Number.md) | Medium | Cartesian product, layer by layer | Fold in one digit at a time: new layer = every partial × every letter. Start from `[""]`, not `[]`: layer sizes multiply, so the base must be 1 | Solved with help: stuck combining all lists at once, then `ls = []` returned `[]`; O(n·4ⁿ). Review 2026-12-24: solved with no hints | Backtracking version; LC 78, 46, 22 |
 | 19 | [Remove Nth Node From End of List](problems/LC%200019%20-%20Remove%20Nth%20Node%20From%20End%20of%20List.md) | Medium | Linked list edit in place (dummy before head, stop on `prev`) | Stand on the node **before** the target. Steps = target − start: `L-n-1` from `head`, `L-n` from `dummy`. `ListNode(0, head)` attaches; it does not start a copy | Solved with help: matched by value (duplicates), head never deletable, off by one twice (start moved, count kept), unattached dummy → `None`; two passes, O(L) / O(1) | One-pass fixed-gap `fast`/`slow`; LC 876, 203, 24 |
 | 20 | [Valid Parentheses](problems/LC%200020%20-%20Valid%20Parentheses.md) | Easy | Stack of open brackets | Top = the only bracket the next closer may match. Test three failures: wrong match, nothing to match, leftovers | Solved with help: `i == "["` (index vs char), `}` matched with `}`, pop on empty, leftovers ignored; O(n) / O(n) | `pair` dict version from blank; LC 1249 |
@@ -146,7 +148,7 @@ reshape applies.**
 | Counting DP over states, layer by layer: `{state: ways}`, add `ways` per choice, swap buffers after each layer; base = 1 way to do nothing | 494; next: 494 as subset-sum, 416, 518, 1155, 688 | none yet; template and list-vs-dict trace in [LC 494](problems/LC%200494%20-%20Target%20Sum.md#mental-model) |
 | Bit manipulation: int as a bit array; XOR = per-bit `!=` / cancellation, popcount, `n & (n-1)` clears the lowest 1 | 461, 136 (XOR next step); next: 191, 338, 477, 190 | none yet; XOR picture and Kernighan argument in [LC 461](problems/LC%200461%20-%20Hamming%20Distance.md#mental-model) |
 | Sliding window: fixed size (count table, +right −left) / variable size (expand right, shrink left) | 438 (sorted version so far); next: 438 count window, 567, 76, 3 | none yet; slide trace and shortcut-as-special-case in [LC 438](problems/LC%200438%20-%20Find%20All%20Anagrams%20in%20a%20String.md#mental-model) |
-| Converging two pointers: start at both ends, each move deletes every pair of the dropped element | 11; next: 167, 15, 42 | none yet; elimination argument and tie case in [LC 11](problems/LC%200011%20-%20Container%20With%20Most%20Water.md#mental-model) |
+| Converging two pointers: start at both ends, each move deletes every pair of the dropped element; with sort + skip equal neighbours for distinct results | 11, 15; next: 167, 16, 18, 42 | none yet; elimination argument and tie case in [LC 11](problems/LC%200011%20-%20Container%20With%20Most%20Water.md#mental-model); move table in [LC 15](problems/LC%200015%20-%203Sum.md#mental-model) |
 | Next permutation: rightmost pivot, smallest increase, minimal suffix | 31; next: 556, 1053, 47 | none yet; suffix picture and invariant in [LC 31](problems/LC%200031%20-%20Next%20Permutation.md#mental-model) |
 | BST order: visit nodes in sorted order, carry a running state | 538 (reverse in-order); next: 230, 98, 530 | none yet; order picture in [LC 538](problems/LC%200538%20-%20Convert%20BST%20to%20Greater%20Tree.md#mental-model) |
 | Generate all combinations: layer by layer from one empty partial; backtracking (choose / recurse / undo) | 17 (layer version), 39 (start index, reuse); next: backtracking 17, 40, 216, 78, 46, 22 | none yet; layer-size picture and base-case argument in [LC 17](problems/LC%200017%20-%20Letter%20Combinations%20of%20a%20Phone%20Number.md#mental-model) |
@@ -175,7 +177,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   438: `s[i-1]` at `i = 0` read the last char and fired a fake shortcut;
   647: compared `s[l] == s[r]` before the bounds check → `IndexError`. Put the
   bounds first in one `while` guard and let `and` short-circuit;
-  34: `nums[left] == target and left >= 0` read `nums[-1]`)
+  34: `nums[left] == target and left >= 0` read `nums[-1]`;
+  15: `nums[i] == nums[i-1]` at `i = 0` skipped the first element of `[0,0,0]`)
 - **`for i in len(x)`:** `len` returns an int, which is not iterable; use
   `range(len(x))` or iterate the items directly. (208, 207)
 - **Treating a linked structure like an array:** list and tree nodes have no
@@ -218,7 +221,8 @@ Collected across entries; add a line when a mistake shows up a second time.
   a temporary copy and `nums = sorted(nums)` only rebinds the name. For in-place
   problems use `nums[k:] = ...`, `nums.sort()` or swaps. (31, **twice**)
 - **List-of-lists aliasing:** `[[0]*n]*m` is m references to one row; use
-  `[[0]*n for _ in range(m)]`. Can pass the examples and still be wrong. (221)
+  `[[0]*n for _ in range(m)]`. Can pass the examples and still be wrong. (221;
+  15: `[[a]]*k` then `+=` put every pair into one shared list)
 - **Correct but TLE means the idea is the problem:** before adding branches or
   micro-fixes, count the worst-case work (passes × items × cost per check) and
   find the input that maximizes it. (739: bounded rescans; 207: repeated passes,

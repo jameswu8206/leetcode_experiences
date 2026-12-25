@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-25 — LC 15 3Sum
+
+Added the **LC 15** log: sort, fix one number, two pointers on the rest; six mistakes in order (`remove` returns `None`, number reuse, shared list, missing `i > 0`, `if` vs `while` skip, move before comparing). README: log row, protocol-table row, 15 added to the converging-two-pointers pattern and to the negative-index and list-aliasing mistakes. Checked with Python 3 against brute force on 138,916 inputs.
+
 ## 2026-12-24 — LC 17 review
 
 Updated the **LC 17** log: re-solved with no hints, seeding from the first digit instead of `[""]`; compared the two bases. README: result cell. Checked with Python 3 against `itertools.product` on all 4,680 digit strings of length 1–4.
