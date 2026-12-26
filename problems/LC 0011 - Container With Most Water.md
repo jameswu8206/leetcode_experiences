@@ -1,7 +1,7 @@
 ---
 type: experience
 status: historical
-updated: 2026-12-16
+updated: 2026-12-26
 problem: 11
 difficulty: Medium
 pattern: Two pointers from both ends; each move eliminates pairs
@@ -73,6 +73,12 @@ inner bars, and those are still in range.
   with every remaining partner, drop it), 15 (3Sum: fix one, then 167), 42
   (Trapping Rain Water: the side with the lower max is already decided).
 
+## Review, 2026-12-26: solved with no hints
+
+Same algorithm as December 16, written again in one paste: shorter side moves, `else`
+covers the tie, area measured before the move. The code came back; the **why** was not
+restated this time, so say it aloud at the next review.
+
 ## Next step
 
 LC 167 without looking. Before coding, finish the sentence: "if the sum is too
@@ -86,3 +92,6 @@ completed in review. Python 3: his version matched brute force on 20,000 random
 arrays (length 2–12, heights 0–8), with either pointer moved on ties. Moving the
 taller bar instead failed on 12,031 of them, e.g. `[1,8,8,1]` → 3, correct 8.
 The LeetCode submission result was not recorded.
+
+Review, same project chat, 2026-12-26: one pasted version, no hints. Python 3: it matched
+brute force on 20,000 random arrays (length 2–12, heights 0–8).
