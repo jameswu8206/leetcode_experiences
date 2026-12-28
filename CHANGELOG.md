@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-28 — LC 5 longest palindromic substring
+
+Added the **LC 5** log: same `expand` helper as 647, three mistakes (`left-1` instead of `left+1`, `left > 0`, duplicated loop), loop exit state as the mental model. README: log row, 5 added to the palindrome pattern row and to the loop-stops-early mistake. Checked with Python 3 against brute force on 20,000 random strings.
+
 ## 2026-12-26 — LC 11 review
 
 Updated the **LC 11** log: re-solved with no hints, same algorithm; the proof was not restated. README: result cell. Checked with Python 3 against brute force on 20,000 random arrays.
